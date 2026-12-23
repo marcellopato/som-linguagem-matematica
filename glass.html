@@ -21,7 +21,7 @@ footer{display:flex;gap:12px;margin-top:auto;padding-top:18px}
 #play{flex:1;background:#38bdf8;color:#082f49;font-weight:700;border:0;border-radius:999px;padding:18px 0;font-size:21px;cursor:pointer}
 #clear{background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:18px 26px;font-size:21px;cursor:pointer}
 </style></head><body>
-<header><div class="logo">Σ<span>om</span></div><div class="tag">GLASS</div></header>
+<header><div class="logo">Σ<span>om</span></div><button id="lang" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:999px;padding:10px 20px;font-size:18px;cursor:pointer">PT</button></header>
 <div id="formula"><div id="words">toque nos significados</div><div id="phi">Φ</div><div id="value"></div><div id="syls"></div></div>
 <div id="grid"></div>
 <footer><button id="play">▶ Ouvir a frase</button><button id="clear">Limpar</button></footer>
@@ -97,13 +97,15 @@ var CONCEPTS = [
 ["❓","quem","who","誰","quién",0,"だれ,quien,谁"],
 ["📍","onde","where","どこ","dónde",0,"donde,哪里"]
 ];
-CONCEPTS=CONCEPTS.map(function(c,i){return{code:i+1,emoji:c[0],pt:c[1],syl:syllableForIndex(i+1)};});
+CONCEPTS=CONCEPTS.map(function(c,i){return{code:i+1,emoji:c[0],pt:c[1],en:c[2],ja:c[3],es:c[4],syl:syllableForIndex(i+1)};});
+var LANGS=[['pt','PT','toque nos significados','▶ Ouvir a frase','Limpar'],['en','EN','tap the meanings','▶ Hear the phrase','Clear'],['ja','日本語','意味をタップ','▶ フレーズを聞く','クリア'],['es','ES','toca los significados','▶ Escuchar la frase','Limpiar']];
+var lang=0;
 var PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37];
 var phrase=[];
 var grid=document.getElementById('grid');
 CONCEPTS.forEach(function(c){
   var b=document.createElement('button');b.className='card';b.dataset.code=c.code;
-  b.innerHTML='<div class="e">'+c.emoji+'</div><div class="n">'+c.pt+'</div><div class="s">'+c.syl+' · '+c.code+'</div>';
+  b.innerHTML='<div class="e">'+c.emoji+'</div><div class="n">'+c[LANGS[lang][0]]+'</div><div class="s">'+c.syl+' · '+c.code+'</div>';
   b.onclick=function(){phrase.push(c);speak(c.syl);render();};
   grid.appendChild(b);
 });
@@ -111,8 +113,8 @@ function speak(text){try{var u=new SpeechSynthesisUtterance(text.replace(/-/g,' 
 function sup(n){return String(n).split('').map(function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d];}).join('');}
 function render(){
   document.querySelectorAll('.card').forEach(function(el){el.classList.toggle('sel',phrase.some(function(c){return c.code==el.dataset.code;}));});
-  if(!phrase.length){document.getElementById('words').textContent='toque nos significados';document.getElementById('phi').textContent='Φ';document.getElementById('value').textContent='';document.getElementById('syls').textContent='';return;}
-  document.getElementById('words').textContent=phrase.map(function(c){return c.pt;}).join(' + ');
+  if(!phrase.length){document.getElementById('words').textContent=LANGS[lang][2];document.getElementById('phi').textContent='Φ';document.getElementById('value').textContent='';document.getElementById('syls').textContent='';return;}
+  document.getElementById('words').textContent=phrase.map(function(c){return c[LANGS[lang][0]];}).join(' + ');
   document.getElementById('phi').textContent='Φ = '+phrase.map(function(c,i){return PRIMES[i]+sup(c.code);}).join(' · ');
   var v=1n;phrase.forEach(function(c,i){v*=BigInt(PRIMES[i])**BigInt(c.code);});
   document.getElementById('value').textContent='= '+v.toString();
@@ -120,5 +122,6 @@ function render(){
 }
 document.getElementById('play').onclick=function(){if(phrase.length)speak(phrase.map(function(c){return c.syl;}).join('-'));};
 document.getElementById('clear').onclick=function(){phrase=[];try{speechSynthesis.cancel();}catch(e){}render();};
+document.getElementById('lang').onclick=function(){lang=(lang+1)%LANGS.length;document.getElementById('lang').textContent=LANGS[lang][1];document.getElementById('play').textContent=LANGS[lang][3];document.getElementById('clear').textContent=LANGS[lang][4];document.querySelectorAll('.card').forEach(function(el,i){el.querySelector('.n').textContent=CONCEPTS[i][LANGS[lang][0]];});render();};
 render();
 </script></body></html>
