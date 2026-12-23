@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Linguagem Matemática — Σom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&family=STIX+Two+Math&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef2fb; --bg2:#e2e9fa; --ink:#131a33; --muted:#4c5878;
+    --panel:#ffffff; --panel2:#f4f7ff; --line:#c9d4f2;
+    --board:#101736; --board2:#18204a; --chalk:#f2f4ff; --chalk-dim:#a9b4e4;
+    --mint:#0aa37e; --amber:#d97706; --coral:#e04e39; --violet:#6d4bd8; --sky:#1d7fd1;
+    --accent:#6d4bd8; --accent-ink:#ffffff;
+    --shadow:0 18px 44px rgba(24,32,74,.16);
+    --grid:rgba(38,56,140,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f26; --bg2:#0e1433; --ink:#eef1ff; --muted:#a9b4e4;
+      --panel:#141b40; --panel2:#18204a; --line:#2b3670;
+      --board:#0d1330; --board2:#141b40;
+      --mint:#2ee6b8; --amber:#ffb454; --coral:#ff7a5c; --violet:#b79cff; --sky:#5ec2ff;
+      --accent:#7c5cff; --shadow:0 18px 44px rgba(0,0,0,.45);
+      --grid:rgba(140,160,255,.09);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Public Sans",system-ui,sans-serif;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    background-size:34px 34px,34px 34px,100% 100%;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 18px 64px}
+
+  /* ---------- top ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    height:52px;padding:0 13px;border-radius:16px;display:flex;align-items:center;flex:none;
+    background:var(--board);color:#fff;font-family:"STIX Two Math",serif;font-size:24px;line-height:1;
+    box-shadow:var(--shadow);transform:rotate(-3deg);white-space:nowrap;
+  }
+  .brand-mark b{color:var(--mint);font-weight:400}
+  @media (prefers-color-scheme: light){ .brand-mark b{color:#2ee6b8} }
+  .brand-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:-.01em}
+  .brand-sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .universal{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);
+    border:1.5px dashed var(--line);border-radius:999px;padding:9px 14px;background:var(--panel);
+  }
+  .universal b{color:var(--ink)}
+
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(34px,6.4vw,62px);line-height:1.02;margin:34px 0 12px;max-width:15ch;
+  }
+  h1 .eq{font-family:"STIX Two Math",serif;font-weight:400;white-space:nowrap}
+  h1 .hl-mint{color:var(--mint)} h1 .hl-coral{color:var(--coral)} h1 .hl-violet{color:var(--violet)}
+  .lede{font-size:clamp(16px,2.4vw,19px);line-height:1.55;color:var(--muted);max-width:62ch;margin:0 0 26px}
+  .lede b{color:var(--ink)}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex;gap:6px;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:18px;padding:6px;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  @media (max-width:640px){
+    .tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+    .tab{font-size:14.5px;padding:11px 8px}
+  }
+  .tab{
+    flex:1 1 auto;white-space:nowrap;border:0;background:transparent;border-radius:13px;
+    padding:11px 14px;font-weight:700;font-size:15px;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  }
+  .tab .sym{font-family:"STIX Two Math",serif;font-size:19px;line-height:1}
+  .tab[aria-selected="true"]{background:var(--board);color:#fff}
+  .tab[aria-selected="true"] .sym{color:#2ee6b8}
+  .panel{display:none;margin-top:20px}
+  .panel.active{display:block;animation:rise .35s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}
+  label.field-label{display:block;font-weight:700;font-size:14px;margin-bottom:9px}
+  label.field-label span{color:var(--muted);font-weight:500}
+  .phrase-input{
+    width:100%;border:2px solid var(--line);border-radius:16px;background:var(--panel2);
+    padding:15px 16px;font-size:clamp(19px,3.4vw,24px);font-weight:600;resize:none;line-height:1.3;
+  }
+  .phrase-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;
+    padding:9px 15px;font-weight:600;font-size:14.5px;min-height:42px;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.math{font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- formula board ---------- */
+  .board{
+    margin-top:20px;border-radius:24px;color:var(--chalk);overflow:hidden;box-shadow:var(--shadow);
+    background:
+      radial-gradient(700px 320px at 85% -10%, rgba(124,92,255,.38), transparent 60%),
+      radial-gradient(560px 300px at -10% 110%, rgba(46,230,184,.22), transparent 60%),
+      linear-gradient(160deg,var(--board2),var(--board));
+    border:1.5px solid #2b3670;
+  }
+  .board-inner{padding:24px 24px 20px}
+  .board-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .board-phrase{font-size:15px;color:var(--chalk-dim)}
+  .board-phrase b{color:var(--chalk);font-size:17px}
+  .code-badge{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.06em;
+    border:1.5px dashed rgba(169,180,228,.55);border-radius:999px;padding:7px 12px;color:var(--chalk-dim);white-space:nowrap;
+  }
+  .code-badge b{color:#2ee6b8;font-weight:600}
+  .formula{
+    font-family:"STIX Two Math",serif;font-size:clamp(25px,5.2vw,42px);line-height:1.45;
+    margin:16px 0 4px;word-break:break-word;
+  }
+  .formula .phi{color:#ffb454}
+  .formula .plus{color:var(--chalk-dim);padding:0 .12em}
+  .formula .coef{color:#fff}
+  .formula .var{color:#5ec2ff;font-style:italic}
+  .formula .punct{color:#ff7a5c}
+  .formula sup{font-size:.52em;color:#b79cff}
+  .formula-empty{color:var(--chalk-dim);font-family:"Public Sans",sans-serif;font-size:17px}
+  .formula-note{color:var(--chalk-dim);font-size:13px;margin-top:8px;line-height:1.5}
+  .formula-note code{font-family:"IBM Plex Mono",monospace;color:#2ee6b8}
+
+  .say-label{margin-top:22px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--chalk-dim);font-weight:700}
+  .transcription{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.01em;
+    font-size:clamp(30px,6.6vw,52px);line-height:1.22;margin-top:6px;word-break:break-word;
+  }
+  .transcription .word{display:inline-block;margin-right:.42em;white-space:nowrap}
+  .transcription .syl{border-radius:10px;padding:0 .06em;transition:background .12s,color .12s,transform .12s;display:inline-block}
+  .transcription .syl.on{background:#2ee6b8;color:#0a2e24;transform:translateY(-3px) rotate(-2deg)}
+  .transcription .dash{color:rgba(169,180,228,.6);font-weight:400}
+  .transcription .endpunct{color:#ff7a5c}
+  .breakdown{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px}
+  .bd{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--chalk-dim);
+    border:1px solid rgba(169,180,228,.35);border-radius:9px;padding:5px 9px;
+  }
+  .bd b{color:#fff;font-weight:600}
+  .bd i{color:#2ee6b8;font-style:normal}
+
+  .wave{display:block;width:100%;height:64px;margin-top:18px}
+  .controls{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    padding:16px 24px 22px;border-top:1px solid rgba(169,180,228,.22);
+    background:rgba(6,9,28,.35);
+  }
+  .play-btn{
+    border:0;border-radius:999px;background:#2ee6b8;color:#06231b;font-weight:800;font-size:17px;
+    padding:14px 28px;display:inline-flex;align-items:center;gap:11px;min-height:56px;
+    box-shadow:0 10px 26px rgba(46,230,184,.35);
+  }
+  .play-btn:hover{filter:brightness(1.06)}
+  .play-btn.playing{background:#ff7a5c;color:#2e0d05;box-shadow:0 10px 26px rgba(255,122,92,.35)}
+  .play-ico{width:0;height:0;border-left:15px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent;flex:none}
+  .playing .play-ico{width:14px;height:16px;border:0;border-left:5px solid currentColor;border-right:5px solid currentColor}
+  .ctl{display:flex;align-items:center;gap:9px;color:var(--chalk-dim);font-size:13.5px;font-weight:600}
+  .ctl select{
+    background:rgba(255,255,255,.08);color:var(--chalk);border:1.5px solid rgba(169,180,228,.45);
+    border-radius:11px;padding:9px 10px;font-weight:700;min-height:44px;
+  }
+  .ctl select option{color:#131a33}
+  .ctl input[type="range"]{width:110px;accent-color:#2ee6b8;min-height:44px}
+  .ghost-btn{
+    border:1.5px solid rgba(169,180,228,.5);background:transparent;color:var(--chalk);
+    border-radius:999px;padding:11px 18px;font-weight:700;font-size:14.5px;min-height:48px;
+  }
+  .ghost-btn:hover{border-color:#2ee6b8;color:#2ee6b8}
+  .controls .spacer{flex:1}
+
+  /* ---------- conta ---------- */
+  .conta-grid{display:grid;grid-template-columns:1fr;gap:20px}
+  @media (min-width:860px){ .conta-grid{grid-template-columns:minmax(320px,5fr) 7fr;align-items:start} }
+  .expr-display{
+    background:var(--board);color:var(--chalk);border-radius:18px;padding:20px;min-height:118px;
+    display:flex;flex-direction:column;justify-content:center;gap:6px;border:1.5px solid #2b3670;
+  }
+  .expr-text{font-family:"IBM Plex Mono",monospace;font-size:clamp(30px,6vw,44px);font-weight:600;word-break:break-all;line-height:1.15}
+  .expr-text .op{color:#ffb454}
+  .expr-result{font-family:"IBM Plex Mono",monospace;color:#2ee6b8;font-size:19px;min-height:26px}
+  .expr-result.err{color:#ff7a5c}
+  .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .key{
+    border:1.5px solid var(--line);background:var(--panel2);border-radius:16px;
+    font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:600;padding:15px 0;min-height:62px;
+  }
+  .key:active{transform:scale(.96)}
+  .key.op{color:var(--amber);font-size:27px}
+  .key.fn{color:var(--coral);font-size:19px;font-family:"Public Sans",sans-serif;font-weight:800}
+  .key.equals{background:var(--accent);color:#fff;border-color:var(--accent);font-size:28px}
+  .conta-hint{color:var(--muted);font-size:14.5px;line-height:1.55;margin:14px 2px 0}
+  .conta-hint b{color:var(--ink)}
+
+  /* ---------- decode ---------- */
+  .decode-out{
+    margin-top:18px;border-radius:18px;background:var(--board);color:var(--chalk);
+    padding:22px;border:1.5px solid #2b3670;
+  }
+  .decode-out .say-label{margin-top:0}
+  .decoded{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.2;word-break:break-word}
+  .decoded .unknown{color:#ff7a5c}
+  .decode-map{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .solid-btn{
+    border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);
+    font-weight:800;padding:13px 24px;font-size:15.5px;min-height:52px;
+    display:inline-flex;align-items:center;gap:9px;
+  }
+  .outline-btn{
+    border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;
+    font-weight:700;padding:12px 20px;font-size:15px;min-height:52px;
+  }
+  .outline-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---------- alfabeto ---------- */
+  .alpha-intro{color:var(--muted);line-height:1.6;margin:0 0 18px;max-width:68ch}
+  .alpha-intro b{color:var(--ink)}
+  .alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:11px}
+  .alpha-cell{
+    border:1.5px solid var(--line);background:var(--panel2);border-radius:17px;
+    padding:14px 8px 12px;text-align:center;min-height:104px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .alpha-cell:hover{border-color:var(--accent)}
+  .alpha-cell:active{transform:scale(.96)}
+  .alpha-cell .ch{font-family:"STIX Two Math",serif;font-size:31px;line-height:1}
+  .alpha-cell .num{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+  .alpha-cell .syl{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px;color:var(--violet)}
+  .alpha-cell.speaking{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,var(--panel2))}
+  .alpha-sub{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:19px;margin:26px 0 12px}
+
+  /* ---------- como funciona ---------- */
+  .how{margin-top:52px}
+  .how h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(26px,4.6vw,38px);letter-spacing:-.015em;margin:0 0 8px}
+  .how .sub{color:var(--muted);line-height:1.6;max-width:66ch;margin:0 0 24px}
+  .steps{display:grid;grid-template-columns:1fr;gap:0;border-top:1.5px solid var(--line)}
+  @media (min-width:820px){ .steps{grid-template-columns:repeat(3,1fr)} .step{border-left:1.5px solid var(--line)} .step:first-child{border-left:0} }
+  .step{padding:22px 20px 24px;border-bottom:1.5px solid var(--line)}
+  @media (min-width:820px){ .step{border-bottom:0} }
+  .step .n{font-family:"STIX Two Math",serif;font-size:38px;line-height:1}
+  .step:nth-child(1) .n{color:var(--mint)} .step:nth-child(2) .n{color:var(--amber)} .step:nth-child(3) .n{color:var(--coral)}
+  .step h3{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin:12px 0 7px}
+  .step p{color:var(--muted);line-height:1.6;margin:0;font-size:15px}
+  .step p code{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-size:13.5px}
+  .world{
+    margin-top:26px;border-radius:22px;padding:24px;color:var(--chalk);
+    background:linear-gradient(150deg,var(--board2),var(--board));border:1.5px solid #2b3670;
+    display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+  }
+  .world .big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(21px,3.6vw,29px);line-height:1.25;max-width:26ch}
+  .world .cities{font-family:"IBM Plex Mono",monospace;color:var(--chalk-dim);font-size:14px;line-height:2}
+  .world .cities b{color:#2ee6b8;font-weight:600}
+  footer{margin-top:44px;color:var(--muted);font-size:13.5px;text-align:center;line-height:1.7}
+  footer .sig{font-family:"STIX Two Math",serif;font-size:19px;color:var(--ink)}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:var(--board);color:#fff;font-weight:700;font-size:15px;
+    padding:14px 24px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+    transition:transform .3s ease,opacity .3s ease;z-index:50;max-width:92vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  /* ---------- significados (V2) ---------- */
+  .lang-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .lang-row .lang-label{font-size:13.5px;font-weight:700;color:var(--muted)}
+  .lang-btn{border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 15px;font-weight:700;font-size:14px;min-height:42px}
+  .lang-btn[aria-pressed="true"]{background:var(--board);color:#fff;border-color:var(--board)}
+  .seq{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;min-height:52px;align-items:center}
+  .seq-empty{color:var(--muted);font-size:15px}
+  .seq-chip{display:inline-flex;align-items:center;gap:8px;background:var(--board);color:#fff;border:0;border-radius:999px;padding:9px 8px 9px 15px;font-weight:700;font-size:15px;min-height:46px}
+  .seq-chip .seq-syl{font-family:"IBM Plex Mono",monospace;color:#2ee6b8;font-size:13px}
+  .seq-chip .seq-x{background:rgba(255,255,255,.16);border-radius:999px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+  .seq-plus{color:var(--muted);font-family:"STIX Two Math",serif;font-size:20px}
+  .unknown-note{margin-top:12px;color:var(--coral);font-size:14.5px;line-height:1.5;display:none}
+  .unknown-note.show{display:block}
+  .cat-row{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}
+  .cat-btn{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;min-height:42px;color:var(--muted)}
+  .cat-btn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .concept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  @media (max-width:480px){ .concept-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))} }
+  .concept{border:1.5px solid var(--line);background:var(--panel2);border-radius:17px;padding:12px 6px 10px;text-align:center;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .concept:hover{border-color:var(--accent)}
+  .concept:active{transform:scale(.95)}
+  .concept .emo{font-size:30px;line-height:1.15}
+  .concept .cname{font-weight:700;font-size:14.5px;line-height:1.2}
+  .concept .cmeta{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+  .concept .cmeta i{color:var(--violet);font-style:normal;font-weight:600}
+  .concept.in-phrase{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 13%,var(--panel2))}
+  .concept.speaking{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 22%,var(--panel2));box-shadow:0 0 0 3px color-mix(in srgb,var(--mint) 38%,transparent)}
+  .same-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-size:14.5px;color:var(--muted)}
+  .same-strip .same-item{background:var(--panel2);border:1.5px dashed var(--line);border-radius:999px;padding:7px 13px;font-weight:600;color:var(--ink)}
+  .same-strip .same-arrow{font-family:"STIX Two Math",serif;font-size:18px}
+  .same-strip .same-result{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--mint);font-size:19px}
+  .touch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .touch-head .field-label{margin-bottom:0;flex:1 1 260px}
+  .clear-btn{flex:none;min-height:46px;padding:10px 20px;color:var(--coral);border-color:color-mix(in srgb,var(--coral) 45%,var(--line))}
+  .clear-btn:hover{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--panel2))}
+  .touch-actions{display:flex;gap:10px;flex-wrap:wrap;flex:none}
+  .play-phrase-btn{min-height:46px;padding:10px 20px;font-size:15px}
+  @media (max-width:640px){ .tabs{grid-template-columns:repeat(3,1fr)} .tab{font-size:13.5px;padding:10px 4px;white-space:normal;line-height:1.15;text-align:center} }
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Σ<b>om</b></div>
+      <div>
+        <div class="brand-name">Σom</div>
+        <div class="brand-sub">a língua que nasce da soma</div>
+      </div>
+    </div>
+    <div class="universal">mesmo <b>significado</b> = mesma fórmula = <b>mesmas sílabas</b> · em qualquer idioma</div>
+  </div>
+
+  <h1>“Bom dia”, “おはよう”, “good morning”: <span class="hl-mint">um só som</span>.</h1>
+  <p class="lede">Na primeira versão, o som nascia da <b>grafia</b> — e grafia muda de país para país. Na V2, ele nasce do <b>significado</b>: cada conceito (saudação, manhã, sol, amar…) tem um número fixo no mundo inteiro, os números viram uma fórmula de primos, e a fórmula vira voz. <b>Digite “bom dia” ou “おはよう”, ou toque nos desenhos</b> — os dois caem nas mesmas sílabas, e na voz Σom o som é idêntico em qualquer aparelho.</p>
+
+  <div class="tabs" role="tablist" aria-label="Modos do Σom">
+    <button class="tab" role="tab" id="tab-significados" aria-selected="true" aria-controls="panel-significados" data-panel="panel-significados"><span class="sym">☀</span> Significados</button>
+    <button class="tab" role="tab" id="tab-frase" aria-selected="false" aria-controls="panel-frase" data-panel="panel-frase"><span class="sym">Φ</span> Grafia → Fórmula</button>
+    <button class="tab" role="tab" id="tab-conta" aria-selected="false" aria-controls="panel-conta" data-panel="panel-conta"><span class="sym">2+2</span> Conta que fala</button>
+    <button class="tab" role="tab" id="tab-decode" aria-selected="false" aria-controls="panel-decode" data-panel="panel-decode"><span class="sym">⇄</span> Decodificar</button>
+    <button class="tab" role="tab" id="tab-abc" aria-selected="false" aria-controls="panel-abc" data-panel="panel-abc"><span class="sym">α</span> Alfabeto</button>
+  </div>
+
+
+  <!-- ============ SIGNIFICADOS (V2) ============ -->
+  <section class="panel active" id="panel-significados" role="tabpanel" aria-labelledby="tab-significados">
+    <div class="card">
+      <label class="field-label" for="concept-input">Diga o significado <span>— em português, inglês, japonês, espanhol ou chinês; ou toque nos desenhos abaixo</span></label>
+      <textarea class="phrase-input" id="concept-input" rows="2" maxlength="90" autocomplete="off" spellcheck="false">Bom dia</textarea>
+      <div class="chips" aria-label="O mesmo significado em vários idiomas">
+        <button class="chip" data-concept-phrase="Bom dia">Bom dia</button>
+        <button class="chip" data-concept-phrase="おはよう">おはよう</button>
+        <button class="chip" data-concept-phrase="Good morning">Good morning</button>
+        <button class="chip" data-concept-phrase="早上好">早上好</button>
+        <button class="chip" data-concept-phrase="Buenos días">Buenos días</button>
+        <button class="chip" data-concept-phrase="Eu te amo">Eu te amo</button>
+        <button class="chip" data-concept-phrase="愛してる">愛してる</button>
+        <button class="chip" data-concept-phrase="Obrigado">Obrigado</button>
+        <button class="chip" data-concept-phrase="ありがとう">ありがとう</button>
+      </div>
+      <div class="same-strip" aria-label="Grafias diferentes, mesmo som">
+        <span class="same-item">bom dia</span><span class="same-item">おはよう</span><span class="same-item">good morning</span><span class="same-item">早上好</span>
+        <span class="same-arrow">→</span><span class="same-result" id="same-result">mu-re</span>
+        <span>quatro grafias, um significado, um som</span>
+      </div>
+      <div class="seq" id="concept-seq" aria-live="polite"></div>
+      <div class="unknown-note" id="concept-unknown"></div>
+      <div class="lang-row">
+        <span class="lang-label">Nomes dos desenhos em:</span>
+        <button class="lang-btn" data-lang="pt" aria-pressed="true">Português</button>
+        <button class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+        <button class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+        <button class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
+        <span class="spacer" style="flex:1"></span>
+        <button class="outline-btn" id="concept-clear" style="min-height:44px;padding:9px 18px">Limpar frase</button>
+      </div>
+    </div>
+
+    <div class="board" id="board-conceitos">
+      <div class="board-inner">
+        <div class="board-top">
+          <div class="board-phrase">a fórmula do significado <b id="board-concept-text">“saudação + manhã”</b></div>
+          <div class="code-badge">código universal <b id="code-conceitos">Σ-······</b></div>
+        </div>
+        <div class="formula" id="formula-conceitos" aria-live="polite"></div>
+        <div class="formula-note" id="formula-conceitos-note"></div>
+        <div class="say-label">Em Σom, fala-se assim</div>
+        <div class="transcription" id="transcription-conceitos" aria-live="polite"></div>
+        <div class="breakdown" id="breakdown-conceitos"></div>
+        <canvas class="wave" id="wave-conceitos" aria-hidden="true"></canvas>
+      </div>
+      <div class="controls">
+        <button class="play-btn" id="play-conceitos"><span class="play-ico" aria-hidden="true"></span><span class="play-txt">Ouvir a frase</span></button>
+        <label class="ctl">Voz
+          <select id="voice-conceitos" aria-label="Tipo de voz dos significados">
+            <option value="natural" selected>Natural (aparelho)</option>
+            <option value="adulto">Humana Σom</option>
+            <option value="crianca">Criança</option>
+            <option value="alien">Alienígena</option>
+            <option value="robo">Robô</option>
+          </select>
+        </label>
+        <label class="ctl">Ritmo
+          <input type="range" id="speed-conceitos" min="60" max="150" value="92" aria-label="Ritmo da fala dos significados">
+        </label>
+        <div class="spacer"></div>
+        <button class="ghost-btn" id="copy-conceitos">Copiar fórmula</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="touch-head">
+        <label class="field-label">Toque nos desenhos <span>— cada toque fala só aquele significado na hora e adiciona à frase; continue tocando para montar, e ouça tudo junto no botão “Ouvir a frase”</span></label>
+        <div class="touch-actions">
+          <button class="solid-btn play-phrase-btn" id="play-conceitos-touch" type="button"><span class="play-ico" aria-hidden="true"></span><span class="play-txt">Ouvir a frase</span></button>
+          <button class="outline-btn clear-btn" id="concept-clear-touch" type="button" aria-label="Limpar a frase de significados">Limpar frase</button>
+        </div>
+      </div>
+      <div class="cat-row" id="concept-cats" aria-label="Categorias de conceitos" style="margin-top:14px"></div>
+      <div class="concept-grid" id="concept-grid"></div>
+    </div>
+    <p class="conta-hint" style="margin-top:16px">A voz <b>Natural</b> usa a voz humana do seu aparelho para falar as sílabas do Σom — o timbre varia de aparelho para aparelho, como sotaque. A voz <b>Humana Σom</b> é sintetizada por matemática no próprio aparelho: é a que soa idêntica em qualquer país, mesmo sem voz instalada.</p>
+  </section>
+
+  <!-- ============ FRASE ============ -->
+  <section class="panel" id="panel-frase" role="tabpanel" aria-labelledby="tab-frase">
+    <div class="card">
+      <label class="field-label" for="phrase">Sua frase <span>— a brincadeira da grafia: aqui o som nasce das letras escritas</span></label>
+      <textarea class="phrase-input" id="phrase" rows="2" maxlength="90" autocomplete="off" spellcheck="false">Eu te amo</textarea>
+      <div class="chips" aria-label="Frases de exemplo">
+        <button class="chip" data-phrase="Bom dia, mundo!">Bom dia, mundo!</button>
+        <button class="chip" data-phrase="Quem sou eu?">Quem sou eu?</button>
+        <button class="chip" data-phrase="Obrigado">Obrigado</button>
+        <button class="chip" data-phrase="A matemática fala">A matemática fala</button>
+        <button class="chip math" data-phrase="2 + 2 = 4">2 + 2 = 4</button>
+        <button class="chip" data-phrase="Feliz aniversário!">Feliz aniversário!</button>
+      </div>
+    </div>
+
+    <div class="board" id="board-frase">
+      <div class="board-inner">
+        <div class="board-top">
+          <div class="board-phrase">a fórmula de <b id="board-phrase-text">“Eu te amo”</b></div>
+          <div class="code-badge">código universal <b id="code-badge">Σ-······</b></div>
+        </div>
+        <div class="formula" id="formula" aria-live="polite"></div>
+        <div class="formula-note" id="formula-note"></div>
+        <div class="say-label">Em Σom, fala-se assim</div>
+        <div class="transcription" id="transcription" aria-live="polite"></div>
+        <div class="breakdown" id="breakdown"></div>
+        <canvas class="wave" id="wave-frase" aria-hidden="true"></canvas>
+      </div>
+      <div class="controls">
+        <button class="play-btn" id="play-frase"><span class="play-ico" aria-hidden="true"></span><span class="play-txt">Ouvir em Σom</span></button>
+        <label class="ctl">Voz
+          <select id="voice-frase" aria-label="Tipo de voz">
+            <option value="natural" selected>Natural (aparelho)</option>
+            <option value="adulto">Humana Σom</option>
+            <option value="crianca">Criança</option>
+            <option value="alien">Alienígena</option>
+            <option value="robo">Robô</option>
+          </select>
+        </label>
+        <label class="ctl">Ritmo
+          <input type="range" id="speed-frase" min="60" max="150" value="100" aria-label="Ritmo da fala">
+        </label>
+        <div class="spacer"></div>
+        <button class="ghost-btn" id="copy-frase">Copiar fórmula</button>
+        <button class="ghost-btn" id="card-frase">Baixar cartão</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTA ============ -->
+  <section class="panel" id="panel-conta" role="tabpanel" aria-labelledby="tab-conta">
+    <div class="conta-grid">
+      <div class="card">
+        <div class="expr-display" aria-live="polite">
+          <div class="expr-text" id="expr-text">2<span class="op">+</span>2<span class="op">=</span>4</div>
+          <div class="expr-result" id="expr-result"></div>
+        </div>
+        <div class="keypad" id="keypad" aria-label="Teclado da conta"></div>
+        <p class="conta-hint">Monte uma conta e aperte <b>=</b>. Depois aperte o play e ouça a conta inteira virar uma frase da língua nova. <b>Tente repetir em voz alta</b> — é assim que uma língua começa.</p>
+      </div>
+      <div class="board" id="board-conta" style="margin-top:0">
+        <div class="board-inner">
+          <div class="board-top">
+            <div class="board-phrase">a conta <b id="board-conta-text">“2 + 2 = 4”</b> em Σom</div>
+            <div class="code-badge">código universal <b id="code-conta">Σ-······</b></div>
+          </div>
+          <div class="say-label" style="margin-top:18px">Fala-se assim</div>
+          <div class="transcription" id="transcription-conta" aria-live="polite"></div>
+          <div class="breakdown" id="breakdown-conta"></div>
+          <canvas class="wave" id="wave-conta" aria-hidden="true"></canvas>
+        </div>
+        <div class="controls">
+          <button class="play-btn" id="play-conta"><span class="play-ico" aria-hidden="true"></span><span class="play-txt">Ouvir a conta</span></button>
+          <label class="ctl">Voz
+            <select id="voice-conta" aria-label="Tipo de voz da conta">
+              <option value="natural">Natural (aparelho)</option>
+              <option value="crianca" selected>Criança</option>
+              <option value="adulto">Humana Σom</option>
+              <option value="alien">Alienígena</option>
+              <option value="robo">Robô</option>
+            </select>
+          </label>
+          <label class="ctl">Ritmo
+            <input type="range" id="speed-conta" min="60" max="150" value="92" aria-label="Ritmo da fala da conta">
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DECODE ============ -->
+  <section class="panel" id="panel-decode" role="tabpanel" aria-labelledby="tab-decode">
+    <div class="card">
+      <label class="field-label" for="decode-input">Escreva em Σom <span>— sílabas juntas ou separadas por hífen; cada sílaba é uma letra</span></label>
+      <textarea class="phrase-input" id="decode-input" rows="2" maxlength="140" autocomplete="off" spellcheck="false">ku-di-ka</textarea>
+      <div class="chips">
+        <button class="chip" data-decode="ku-di-ka">ku-di-ka</button>
+        <button class="chip" data-decode="lo-ne su-lo ka-gu-ku">lo-ne su-lo ka-gu-ku</button>
+        <button class="chip" data-decode="ko-vu-ko-gi-mi">ko-vu-ko-gi-mi</button>
+        <button class="chip" id="decode-from-phrase">Usar a frase da primeira aba ↓</button>
+      </div>
+      <div class="decode-out">
+        <div class="say-label">Isso quer dizer</div>
+        <div class="decoded" id="decoded" aria-live="polite">ola</div>
+        <div class="decode-map" id="decode-map"></div>
+      </div>
+      <div class="btn-row">
+        <button class="solid-btn" id="play-decode"><span class="play-ico" aria-hidden="true"></span><span class="play-txt">Ouvir esse Σom</span></button>
+        <button class="outline-btn" id="decode-to-phrase">Mandar para a fórmula ↑</button>
+      </div>
+      <p class="conta-hint">É o caminho de volta: como cada sílaba corresponde a <b>exatamente um</b> caractere, qualquer pessoa no mundo decodifica a mesma mensagem — sem dicionário, só com a tabela do alfabeto.</p>
+    </div>
+  </section>
+
+  <!-- ============ ALFABETO ============ -->
+  <section class="panel" id="panel-abc" role="tabpanel" aria-labelledby="tab-abc">
+    <div class="card">
+      <p class="alpha-intro">O alfabeto inteiro do Σom cabe numa tabela: <b>47 caracteres, 47 sílabas</b>. Toque em qualquer um para ouvir. Quem aprende esta tabela lê, escreve e fala a língua — em qualquer país, com o mesmo som.</p>
+      <div class="alpha-grid" id="alpha-letters"></div>
+      <div class="alpha-sub">Números e sinais</div>
+      <div class="alpha-grid" id="alpha-symbols"></div>
+    </div>
+  </section>
+
+  <!-- ============ COMO FUNCIONA ============ -->
+  <section class="how">
+    <h2>Como um significado vira idioma</h2>
+    <p class="sub">Não é tradução da grafia. “Bom dia”, “おはよう” e “good morning” são escritas diferentes para o mesmo par de significados — e é do significado, não da escrita, que o som nasce.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Cada significado é um número</h3>
+        <p>Conceitos que existem em todas as culturas ganham um código fixo: <code>saudação = 2</code>, <code>manhã = 3</code>, <code>sol = 4</code>, <code>amar = 7</code>. A criança em Tóquio e a de São Paulo apontam para o mesmo desenho — e o mesmo número.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Os primos guardam a frase</h3>
+        <p>A fórmula usa a numeração de Gödel: <code>Φ = 2² · 3³ = 108</code>. As bases são os primos da posição (2, 3, 5, 7…) e os expoentes são os significados. Como a fatoração em primos é única, dá para decodificar de volta sem ambiguidade.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Cada número é uma sílaba</h3>
+        <p>O código escolhe uma consoante e uma vogal por fórmula — <code>2 → mu</code>, <code>3 → re</code> — e “bom dia” se fala <code>mu-re</code> em qualquer país. A voz natural do aparelho pronuncia as sílabas; a voz Σom sintetiza o mesmo som por matemática, sem depender de país nem de aparelho.</p>
+      </div>
+    </div>
+    <div class="world">
+      <div class="big">O mesmo significado, dito em três línguas, vira as mesmas sílabas.</div>
+      <div class="cities">
+        São Paulo · “bom dia” → <b id="city-1">mu-re</b><br>
+        Tóquio · 「おはよう」 → <b id="city-2">mu-re</b><br>
+        Pequim · 「早上好」 → <b id="city-3">mu-re</b>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="sig">Σom</span> — um experimento de linguagem universal<br>
+    Toque nos desenhos, ouça o significado e mande para alguém tentar falar.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================================================================
+   Σom — o algoritmo
+   47 caracteres (a–z, 0–9, + − × ÷ = ( ) . , ? !), cada um com
+   um número de 1 a 47 e uma sílaba consoante+vogal derivada
+   por fórmula do próprio número. Determinístico por construção:
+   mesma entrada → mesma fórmula → mesmo som, em qualquer lugar.
+   ================================================================ */
+var CONSONANTS = ["k","t","m","r","l","s","n","p","v","z","b","d","g","f"]; /* 14 */
+var VOWELS = ["a","e","i","o","u"];                                          /* 5  */
+var CHARS = "abcdefghijklmnopqrstuvwxyz0123456789+-*/=().,?!";              /* 47 */
+
+function syllableForIndex(idx){
+  var c = CONSONANTS[idx % 14];
+  var v = VOWELS[(idx * 2 + Math.floor(idx / 14)) % 5];
+  return c + v;
+}
+var CHAR_TO_IDX = {}, SYL_TO_CHAR = {}, CHAR_TO_SYL = {};
+for (var i = 0; i < CHARS.length; i++){
+  CHAR_TO_IDX[CHARS[i]] = i;
+  CHAR_TO_SYL[CHARS[i]] = syllableForIndex(i);
+  SYL_TO_CHAR[syllableForIndex(i)] = CHARS[i];
+}
+var DISPLAY_CHAR = {"-":"−","*":"×","/":"÷"};
+function displayChar(ch){ return DISPLAY_CHAR[ch] || ch; }
+
+function normalize(text){
+  return (text || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/(\d)\s*[x×]\s*(\d)/g, "$1*$2") /* 2x3 vira 2*3, só entre números */
+    .replace(/÷/g, "/").replace(/−/g, "-");
+}
+
+/* Tokeniza: palavras (letras/dígitos/sinais de conta) + pontuação de frase.
+   Pontuação . , ? ! não vira sílaba: vira pausa e entonação.
+   Na conta, o "." decimal é falado (speakDot). */
+function tokenize(text, speakDot){
+  var norm = normalize(text);
+  var words = [];           /* {chars:[], endPunct:""|"."|","|"?"|"!"} */
+  var cur = null;
+  function flush(punct){
+    if (cur && cur.chars.length){ cur.endPunct = punct || ""; words.push(cur); }
+    else if (punct && words.length && !words[words.length-1].endPunct){
+      words[words.length-1].endPunct = punct;
+    }
+    cur = null;
+  }
+  for (var k = 0; k < norm.length; k++){
+    var ch = norm[k];
+    if (/[a-z0-9+\-*/=()]/.test(ch)){
+      if (!cur) cur = {chars:[], endPunct:""};
+      cur.chars.push(ch);
+    } else if (ch === "." && speakDot){
+      if (!cur) cur = {chars:[], endPunct:""};
+      cur.chars.push(ch);
+    } else if (ch === "." || ch === "," || ch === "?" || ch === "!"){
+      flush(ch);
+    } else if (/\s/.test(ch)){
+      flush("");
+    }
+    /* qualquer outro caractere é ignorado */
+  }
+  flush("");
+  return words;
+}
+
+function wordSyllables(word){
+  return word.chars.map(function(ch){
+    return {ch:ch, idx:CHAR_TO_IDX[ch], syl:CHAR_TO_SYL[ch]};
+  });
+}
+function transcriptionOf(words){
+  return words.map(function(w){
+    return wordSyllables(w).map(function(s){return s.syl;}).join("-") + (w.endPunct || "");
+  }).join(" ");
+}
+function universalCode(text){
+  var s = normalize(text).replace(/\s+/g," ").trim();
+  var h = 0x811c9dc5;
+  for (var k = 0; k < s.length; k++){ h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; }
+  var code = h.toString(36).toUpperCase();
+  while (code.length < 6) code = "0" + code;
+  return "Σ-" + code.slice(-6);
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------- fórmula: palavra → polinômio ---------- */
+var SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function supText(n){ return String(n).split("").map(function(d){return SUP[d]||d;}).join(""); }
+function polyHTML(word){
+  var n = word.chars.length, parts = [];
+  word.chars.forEach(function(ch, pos){
+    var coef = CHAR_TO_IDX[ch] + 1;
+    var power = n - 1 - pos;
+    var term = '<span class="coef">' + coef + '</span>';
+    if (power === 1) term += '<span class="var">x</span>';
+    else if (power > 1) term += '<span class="var">x</span><sup>' + power + '</sup>';
+    parts.push(term);
+  });
+  var html = parts.join('<span class="plus">+</span>');
+  if (n > 1) html = "(" + html + ")";
+  if (word.endPunct === "!") html += '<span class="punct">!</span>';
+  else if (word.endPunct === "?") html += '<sup class="punct">−1</sup>';
+  else if (word.endPunct === ".") html += '<span class="punct">.</span>';
+  else if (word.endPunct === ",") html += '<span class="punct">,</span>';
+  return html;
+}
+function polyText(word){
+  var n = word.chars.length, parts = [];
+  word.chars.forEach(function(ch, pos){
+    var coef = CHAR_TO_IDX[ch] + 1, power = n - 1 - pos;
+    var term = String(coef);
+    if (power === 1) term += "x";
+    else if (power > 1) term += "x" + supText(power);
+    parts.push(term);
+  });
+  var t = parts.join(" + ");
+  if (n > 1) t = "(" + t + ")";
+  if (word.endPunct) t += (word.endPunct === "?" ? "⁻¹" : word.endPunct);
+  return t;
+}
+
+/* ================================================================
+   A voz — síntese formante com Web Audio.
+   Cada sílaba: ataque da consoante + vogal com formantes F1/F2.
+   ================================================================ */
+var FORMANTS = { /* F1, F2, F3 em Hz — as ressonâncias que fazem uma vogal ser vogal */
+  a:[730,1090,2440], e:[530,1840,2480], i:[270,2290,3010], o:[570,840,2410], u:[300,870,2240]
+};
+var VOICES = {
+  adulto:  {base:158, formant:1.06, wave:"glottal", bright:1.0,  breath:0.020, vibrato:0.006, legato:0.94},
+  crianca: {base:262, formant:1.28, wave:"glottal", bright:1.12, breath:0.016, vibrato:0.004, legato:0.94},
+  alien:   {base:196, formant:1.45, wave:"triangle",bright:1.3,  breath:0.006, vibrato:0.012, legato:0.96},
+  robo:    {base:98,  formant:0.92, wave:"square",  bright:0.8,  breath:0.0,   vibrato:0.0,   legato:0.88}
+};
+var audioCtx = null, noiseBuffer = null, master = null, glottalWave = null;
+function ensureAudio(){
+  if (!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+    master = audioCtx.createGain();
+    master.gain.value = 0.9;
+    var comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 6;
+    comp.attack.value = 0.004; comp.release.value = 0.18;
+    master.connect(comp); comp.connect(audioCtx.destination);
+    /* sala pequena: convolução com ruído decaindo — tira o som "de dentro do chip" */
+    try{
+      var irLen = Math.floor(audioCtx.sampleRate * 1.1);
+      var ir = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+      for (var ch = 0; ch < 2; ch++){
+        var d = ir.getChannelData(ch);
+        for (var k = 0; k < irLen; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / irLen, 2.6);
+      }
+      var verb = audioCtx.createConvolver(); verb.buffer = ir;
+      var wet = audioCtx.createGain(); wet.gain.value = 0.13;
+      master.connect(verb); verb.connect(wet); wet.connect(comp);
+    }catch(e){}
+    var len = audioCtx.sampleRate;
+    noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = noiseBuffer.getChannelData(0);
+    for (var k2 = 0; k2 < len; k2++) data[k2] = Math.random() * 2 - 1;
+    /* fonte glotal: harmônicos decaindo como pregas vocais, não como serra crua */
+    var harmonics = 28, real = new Float32Array(harmonics + 1), imag = new Float32Array(harmonics + 1);
+    for (var h = 1; h <= harmonics; h++) imag[h] = 1 / Math.pow(h, 1.35);
+    glottalWave = audioCtx.createPeriodicWave(real, imag);
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+var activeNodes = [];
+function track(node){ activeNodes.push(node); }
+function stopAllNodes(){
+  activeNodes.forEach(function(n){ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+  activeNodes = [];
+}
+function noiseBurst(t, dur, filterType, freq, q, gainVal){
+  var src = audioCtx.createBufferSource(); src.buffer = noiseBuffer;
+  src.loop = true;
+  var f = audioCtx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q;
+  var g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gainVal, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t); src.stop(t + dur + 0.05); track(src);
+}
+function vowelTone(t, dur, f0a, f0b, vowel, voice, gainVal, glideFrom, muffle){
+  var form = FORMANTS[vowel];
+  var osc = audioCtx.createOscillator();
+  if (voice.wave === "glottal" && glottalWave) osc.setPeriodicWave(glottalWave);
+  else osc.type = voice.wave;
+  osc.frequency.setValueAtTime(f0a, t);
+  /* portamento: a altura desliza até a próxima sílaba, sem degrau robótico */
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, f0b), t + dur);
+  /* vibrato humano, entrando depois do ataque */
+  if (voice.vibrato > 0 && dur > 0.14){
+    var lfo = audioCtx.createOscillator(); lfo.frequency.value = 5.1;
+    var lfoGain = audioCtx.createGain();
+    lfoGain.gain.setValueAtTime(0, t);
+    lfoGain.gain.linearRampToValueAtTime(f0a * voice.vibrato, t + Math.min(0.22, dur));
+    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    lfo.start(t); lfo.stop(t + dur + 0.05); track(lfo);
+  }
+  var sub = audioCtx.createOscillator(); sub.type = "sine";
+  sub.frequency.setValueAtTime(f0a, t);
+  sub.frequency.exponentialRampToValueAtTime(Math.max(40, f0b), t + dur);
+  var env = audioCtx.createGain();
+  var attack = Math.min(0.05, dur * 0.32);
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(gainVal, t + attack);
+  env.gain.setValueAtTime(gainVal * 0.96, t + Math.max(attack, dur - 0.07));
+  env.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.03);
+  var out = env;
+  if (muffle){
+    var lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
+    env.connect(lp); out = lp;
+  }
+  out.connect(master);
+  /* corpo direto, suave */
+  var body = audioCtx.createBiquadFilter(); body.type = "lowpass";
+  body.frequency.value = (muffle ? 420 : 950) * voice.bright;
+  var bodyGain = audioCtx.createGain(); bodyGain.gain.value = 0.32;
+  osc.connect(body); body.connect(bodyGain); bodyGain.connect(env);
+  var subGain = audioCtx.createGain(); subGain.gain.value = 0.42;
+  sub.connect(subGain); subGain.connect(env);
+  /* três formantes, com coarticulação: deslizam da vogal anterior para esta */
+  [0,1,2].forEach(function(fi){
+    var bp = audioCtx.createBiquadFilter(); bp.type = "bandpass";
+    bp.Q.value = [4, 6, 8][fi];
+    var target = form[fi] * voice.formant;
+    if (glideFrom && FORMANTS[glideFrom] && glideFrom !== vowel){
+      bp.frequency.setValueAtTime(FORMANTS[glideFrom][fi] * voice.formant, t);
+      bp.frequency.exponentialRampToValueAtTime(target, t + dur * 0.5);
+    } else {
+      bp.frequency.value = target;
+    }
+    var bg = audioCtx.createGain(); bg.gain.value = [1.45, 0.85, 0.34][fi];
+    osc.connect(bp); bp.connect(bg); bg.connect(env);
+  });
+  /* sopro: um fio de ar junto da voz, como gente de verdade */
+  if (voice.breath > 0 && !muffle){
+    var nz = audioCtx.createBufferSource(); nz.buffer = noiseBuffer; nz.loop = true;
+    var nf = audioCtx.createBiquadFilter(); nf.type = "bandpass";
+    nf.frequency.value = 2600 * voice.bright; nf.Q.value = 0.7;
+    var ng = audioCtx.createGain(); ng.gain.value = voice.breath * gainVal * 2;
+    nz.connect(nf); nf.connect(ng); ng.connect(env);
+    nz.start(t); nz.stop(t + dur + 0.05); track(nz);
+  }
+  osc.start(t); osc.stop(t + dur + 0.08);
+  sub.start(t); sub.stop(t + dur + 0.08);
+  track(osc); track(sub);
+  return osc;
+}
+var PLOSIVES = {p:1,t:1,k:1,b:1,d:1,g:1};
+var FRICATIVES = {s:5200,z:4600,f:6000,v:3800};
+var NASALS = {m:1,n:1};
+function speakSyllable(t, syl, dur, f0a, f0b, voice, emphasis, prevVowel){
+  var cons = syl[0], vowel = syl[1];
+  var gainVal = 0.5 * (emphasis || 1);
+  var onset = Math.min(0.07, dur * 0.3);
+  if (PLOSIVES[cons]){
+    var voiced = (cons === "b" || cons === "d" || cons === "g");
+    var placeFreq = (cons === "p" || cons === "b") ? 900 : (cons === "t" || cons === "d") ? 2600 : 1700;
+    /* fechamento breve antes da explosão — é o que separa "ka" de um bip */
+    if (voiced) vowelTone(t, onset, f0a * 0.92, f0a * 0.95, "u", voice, gainVal * 0.3, prevVowel, true);
+    noiseBurst(t + onset * 0.7, 0.04, "bandpass", placeFreq, 1.1, 0.42 * (emphasis || 1));
+    vowelTone(t + onset, dur - onset, f0a, f0b, vowel, voice, gainVal, prevVowel);
+  } else if (FRICATIVES[cons]){
+    noiseBurst(t, onset + 0.035, "bandpass", FRICATIVES[cons] * voice.bright, 0.9, 0.3 * (emphasis || 1));
+    if (cons === "z" || cons === "v") vowelTone(t, onset + 0.02, f0a, f0a, "u", voice, gainVal * 0.28, prevVowel, true);
+    vowelTone(t + onset, dur - onset, f0a, f0b, vowel, voice, gainVal, prevVowel);
+  } else if (NASALS[cons]){
+    /* murmúrio nasal abafado que abre para a vogal */
+    vowelTone(t, onset + 0.025, f0a * 0.97, f0a, cons === "m" ? "u" : "o", voice, gainVal * 0.66, prevVowel, true);
+    vowelTone(t + onset, dur - onset, f0a, f0b, vowel, voice, gainVal, cons === "m" ? "u" : "o");
+  } else if (cons === "l"){
+    vowelTone(t, dur, f0a, f0b, vowel, voice, gainVal, prevVowel || "o");
+  } else if (cons === "r"){
+    vowelTone(t, dur, f0a, f0b, vowel, voice, gainVal, prevVowel || "e");
+    var lfo = audioCtx.createOscillator(); lfo.frequency.value = 24;
+    var lfoGain = audioCtx.createGain(); lfoGain.gain.value = 0.1;
+    var am = audioCtx.createGain(); am.gain.value = 0.9;
+    lfo.connect(lfoGain); lfoGain.connect(am.gain);
+    lfo.start(t); lfo.stop(t + dur + 0.05); track(lfo);
+  } else {
+    vowelTone(t, dur, f0a, f0b, vowel, voice, gainVal, prevVowel);
+  }
+}
+
+/* Unidades faláveis de uma "palavra": letras da grafia ou conceitos */
+function wordUnits(word){
+  if (word.units) return word.units;
+  return word.chars.map(function(ch){ return {syl:CHAR_TO_SYL[ch], idx:CHAR_TO_IDX[ch]}; });
+}
+
+/* Agenda a fala inteira; devolve tempos relativos para destacar sílabas */
+function scheduleSpeech(words, voiceName, speedPct, elsByWord){
+  if (!ensureAudio()) return null;
+  stopAllNodes();
+  var voice = VOICES[voiceName] || VOICES.adulto;
+  var baseDur = 0.27 * (100 / speedPct);
+  /* primeiro a melodia inteira, para a altura deslizar de sílaba em sílaba */
+  var flat = [];
+  words.forEach(function(word, wi){
+    var units = wordUnits(word);
+    var hash = 0;
+    units.forEach(function(u){ hash = (hash * 31 + u.idx + 7) % 997; });
+    var wordSemi = (hash % 5) - 2;
+    var isLastWord = wi === words.length - 1;
+    units.forEach(function(u, ci){
+      var frac = words.length > 1 ? wi / (words.length - 1) : 0;
+      var semi = wordSemi * 0.55 + (1 - frac) * 1.1;
+      if (ci === 0 && units.length > 1) semi += 0.7;         /* sílaba tônica inicial */
+      if (isLastWord && word.endPunct === "?") semi += ci * 1.5 + 0.8;
+      if (isLastWord && (word.endPunct === "." || word.endPunct === "!")) semi -= ci * 0.8;
+      if (word.endPunct === "!") semi += 1.6;
+      if (voiceName === "robo") semi = Math.round(semi);
+      var f0 = voice.base * Math.pow(2, semi / 12);
+      if (voiceName === "alien") f0 *= 1 + 0.03 * Math.sin(ci * 2.1 + wi);
+      var dur = baseDur;
+      if ("ao".indexOf(u.syl[1]) >= 0) dur *= 1.12;          /* vogais abertas duram mais */
+      if (ci === 0 && units.length > 1) dur *= 1.08;
+      if (isLastWord && ci === units.length - 1) dur *= 1.45; /* alongamento final */
+      flat.push({syl:u.syl, f0:f0, dur:dur, wi:wi, ci:ci,
+        emphasis: word.endPunct === "!" ? 1.16 : 1,
+        pauseAfter: ci === units.length - 1
+          ? (word.endPunct === "," ? 0.24 : word.endPunct ? 0.36 : 0.12) * (100 / speedPct)
+          : 0});
+    });
+  });
+  var t0 = audioCtx.currentTime + 0.08;
+  var t = t0, schedule = [], prevVowel = null;
+  flat.forEach(function(u, i){
+    var nextF0 = flat[i + 1] ? flat[i + 1].f0 : u.f0 * 0.94;
+    speakSyllable(t, u.syl, u.dur, u.f0, nextF0, voice, u.emphasis, prevVowel);
+    prevVowel = u.syl[1];
+    var el = elsByWord && elsByWord[u.wi] && elsByWord[u.wi][u.ci];
+    schedule.push({start:t - t0, end:t - t0 + u.dur, el:el});
+    t += u.dur * voice.legato + u.pauseAfter;
+  });
+  return {schedule:schedule, total:(t - t0) + 0.15, startStamp:performance.now() + 80};
+}
+
+/* ================================================================
+   Voz natural do aparelho — pronuncia as sílabas do Σom com a
+   voz humana instalada (a mesma ideia, timbre de gente).
+   ================================================================ */
+var naturalVoice = null, naturalVoiceTried = false;
+function pickNaturalVoice(){
+  if (!("speechSynthesis" in window)) return null;
+  var voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+  var best = null, bestScore = -1;
+  voices.forEach(function(v){
+    var lang = (v.lang || "").toLowerCase().replace("_", "-");
+    if (lang.indexOf("pt") !== 0) return;
+    var name = (v.name || "").toLowerCase();
+    var score = lang === "pt-br" ? 10 : 6;
+    if (/natural|neural|premium|enhanced/.test(name)) score += 8;
+    if (/google/.test(name)) score += 6;
+    if (/microsoft/.test(name)) score += 5;
+    if (/francisca|luciana|camila|vit[oó]ria|fernanda|maria|let[ií]cia/.test(name)) score += 4;
+    if (v.localService) score += 1;
+    if (score > bestScore){ bestScore = score; best = v; }
+  });
+  return best;
+}
+if ("speechSynthesis" in window){
+  naturalVoice = pickNaturalVoice();
+  window.speechSynthesis.onvoiceschanged = function(){
+    naturalVoice = pickNaturalVoice() || naturalVoice;
+  };
+}
+function speechTextOf(words){
+  return words.map(function(word){
+    return wordUnits(word).map(function(u){ return u.syl; }).join("");
+  }).join(" ");
+}
+
+/* ================================================================
+   Player genérico (play/stop + destaque + onda)
+   ================================================================ */
+function makePlayer(opts){
+  var state = {playing:false, raf:0, sched:null, total:0, startStamp:0, endTimer:0};
+  var allButtons = [opts.button].concat(opts.extraButtons || []);
+  function setBtn(playing){
+    allButtons.forEach(function(btn){
+      btn.classList.toggle("playing", playing);
+      btn.querySelector(".play-txt").textContent = playing ? "Parar" : opts.label;
+    });
+  }
+  function clearHighlight(){
+    if (opts.container) opts.container.querySelectorAll(".syl.on").forEach(function(e){ e.classList.remove("on"); });
+  }
+  function stop(){
+    state.playing = false;
+    cancelAnimationFrame(state.raf);
+    clearTimeout(state.endTimer);
+    stopAllNodes();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    clearHighlight();
+    setBtn(false);
+    drawWave(opts.canvas, opts.getWords(), 0);
+  }
+  function runHighlight(words){
+    function frame(){
+      if (!state.playing) return;
+      var elapsed = (performance.now() - state.startStamp) / 1000;
+      state.sched.forEach(function(s){
+        if (s.el) s.el.classList.toggle("on", elapsed >= s.start && elapsed < s.end);
+      });
+      drawWave(opts.canvas, words, Math.min(1, Math.max(0, elapsed / state.total)));
+      if (elapsed >= state.total + 0.1){ stop(); return; }
+      state.raf = requestAnimationFrame(frame);
+    }
+    state.raf = requestAnimationFrame(frame);
+  }
+  function playNatural(words, speedPct, els){
+    if (!("speechSynthesis" in window)) return false;
+    if (!naturalVoice) naturalVoice = pickNaturalVoice();
+    var text = opts.speechText ? opts.speechText(words) : speechTextOf(words);
+    if (!text.trim()) return false;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    if (naturalVoice){ utter.voice = naturalVoice; utter.lang = naturalVoice.lang; }
+    else utter.lang = "pt-BR";
+    utter.rate = Math.min(1.5, Math.max(0.55, 0.94 * speedPct / 100));
+    utter.pitch = 1.04;
+    /* destaque estimado: distribui o tempo pelas sílabas */
+    var sylCount = 0;
+    words.forEach(function(w){ sylCount += wordUnits(w).length; });
+    var per = 0.36 * (100 / speedPct);
+    state.sched = [];
+    var cursor = 0.12;
+    words.forEach(function(word, wi){
+      wordUnits(word).forEach(function(u, ci){
+        state.sched.push({start:cursor, end:cursor + per,
+          el: els[wi] && els[wi][ci]});
+        cursor += per;
+      });
+      cursor += 0.14 * (100 / speedPct);
+    });
+    state.total = cursor + 0.25;
+    state.startStamp = performance.now();
+    state.playing = true;
+    setBtn(true);
+    var finished = false;
+    function finish(){
+      if (finished) return; finished = true;
+      if (state.playing) stop();
+    }
+    utter.onend = finish;
+    utter.onerror = function(ev){
+      if (ev && (ev.error === "canceled" || ev.error === "interrupted")) return;
+      finish();
+    };
+    state.endTimer = setTimeout(finish, state.total * 1000 + 3500);
+    window.speechSynthesis.speak(utter);
+    runHighlight(words);
+    return true;
+  }
+  function play(){
+    var words = opts.getWords();
+    if (!words.length){ toast("Escreva alguma coisa primeiro 🙂"); return; }
+    if (opts.onPlayStart) opts.onPlayStart();
+    var els = [];
+    if (opts.container){
+      opts.container.querySelectorAll(".word").forEach(function(wEl){
+        els.push(Array.prototype.slice.call(wEl.querySelectorAll(".syl")));
+      });
+    }
+    var voiceName = opts.voiceEl.value;
+    var speedPct = Number(opts.speedEl.value);
+    if (voiceName === "natural"){
+      if (playNatural(words, speedPct, els)) return;
+      toast("Sem voz natural neste aparelho — usando a voz Σom.");
+      voiceName = "adulto";
+    }
+    var res = scheduleSpeech(words, voiceName, speedPct, els);
+    if (!res){ toast("Este navegador não suporta áudio sintetizado."); return; }
+    state.sched = res.schedule; state.total = res.total; state.startStamp = res.startStamp;
+    state.playing = true;
+    setBtn(true);
+    runHighlight(words);
+  }
+  allButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){ state.playing ? stop() : play(); });
+  });
+  return {stop:stop, play:play, isPlaying:function(){ return state.playing; }};
+}
+function drawWave(canvas, words, progress){
+  if (!canvas) return;
+  var dpr = window.devicePixelRatio || 1;
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w) return;
+  if (canvas.width !== w * dpr){ canvas.width = w * dpr; canvas.height = h * dpr; }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  var syls = [];
+  words.forEach(function(word, wi){
+    wordUnits(word).forEach(function(u){ syls.push({idx:u.idx, wi:wi}); });
+    syls.push(null); /* respiro entre palavras */
+  });
+  if (syls.length && syls[syls.length-1] === null) syls.pop();
+  if (!syls.length) return;
+  var slot = w / syls.length;
+  var barW = Math.max(3, Math.min(14, slot * 0.58));
+  syls.forEach(function(s, i){
+    if (!s) return;
+    var amp = 0.28 + ((s.idx * 37) % 23) / 23 * 0.68;
+    var bh = amp * (h - 10);
+    var x = i * slot + (slot - barW) / 2;
+    var lit = (i + 0.5) / syls.length <= progress;
+    ctx.fillStyle = lit ? "#2ee6b8" : "rgba(169,180,228,.42)";
+    ctx.beginPath();
+    var r = Math.min(barW / 2, 5);
+    ctx.roundRect(x, (h - bh) / 2, barW, bh, r);
+    ctx.fill();
+  });
+}
+
+
+/* ================================================================
+   Renderização compartilhada da transcrição
+   ================================================================ */
+function renderTranscription(el, words){
+  if (!words.length){
+    el.innerHTML = '<span style="color:var(--chalk-dim);font-size:.55em;font-family:\'Public Sans\',sans-serif">…o som aparece aqui</span>';
+    return;
+  }
+  el.innerHTML = words.map(function(word){
+    var syls = wordSyllables(word).map(function(s){
+      return '<span class="syl">' + s.syl + '</span>';
+    }).join('<span class="dash">-</span>');
+    var end = word.endPunct ? '<span class="endpunct">' + word.endPunct + '</span>' : "";
+    return '<span class="word">' + syls + end + '</span>';
+  }).join(" ");
+}
+function renderBreakdown(el, words){
+  el.innerHTML = words.map(function(word){
+    var original = word.chars.map(displayChar).join("");
+    var syl = wordSyllables(word).map(function(s){return s.syl;}).join("-");
+    return '<span class="bd"><b>' + esc(original) + '</b> → <i>' + syl + '</i></span>';
+  }).join("");
+}
+
+/* ---------- toast ---------- */
+var toastTimer = 0;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+/* ================================================================
+   Aba 1 — Frase → Fórmula
+   ================================================================ */
+var phraseEl = document.getElementById("phrase");
+var formulaEl = document.getElementById("formula");
+var formulaNoteEl = document.getElementById("formula-note");
+var transcEl = document.getElementById("transcription");
+var breakdownEl = document.getElementById("breakdown");
+var waveFrase = document.getElementById("wave-frase");
+var currentWords = [], currentPhrase = "";
+
+function updatePhrase(){
+  currentPhrase = phraseEl.value;
+  currentWords = tokenize(currentPhrase, false);
+  document.getElementById("board-phrase-text").textContent =
+    currentPhrase.trim() ? "“" + currentPhrase.trim() + "”" : "sua frase";
+  document.getElementById("code-badge").textContent = universalCode(currentPhrase || "Σom");
+  if (!currentWords.length){
+    formulaEl.innerHTML = '<span class="formula-empty">Φ = ? &nbsp;— escreva uma frase e a equação dela nasce aqui.</span>';
+    formulaNoteEl.textContent = "";
+  } else {
+    formulaEl.innerHTML = '<span class="phi">Φ</span> = ' +
+      currentWords.map(polyHTML).join('<span class="plus">+</span>');
+    var notes = ["cada palavra é um polinômio: os coeficientes são os números das letras (a=1 … z=26)"];
+    var all = currentPhrase;
+    if (all.indexOf("!") >= 0) notes.push("o <code>!</code> vira fatorial — e ênfase na voz");
+    if (all.indexOf("?") >= 0) notes.push("o <code>?</code> vira expoente <code>−1</code> — e a voz sobe no fim");
+    formulaNoteEl.innerHTML = notes.join(" · ");
+  }
+  renderTranscription(transcEl, currentWords);
+  renderBreakdown(breakdownEl, currentWords);
+  drawWave(waveFrase, currentWords, 0);
+}
+phraseEl.addEventListener("input", updatePhrase);
+document.querySelectorAll("[data-phrase]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    phraseEl.value = chip.getAttribute("data-phrase");
+    updatePhrase();
+    frasePlayer.play();
+  });
+});
+var frasePlayer = makePlayer({
+  button: document.getElementById("play-frase"),
+  label: "Ouvir em Σom",
+  container: transcEl, canvas: waveFrase,
+  voiceEl: document.getElementById("voice-frase"),
+  speedEl: document.getElementById("speed-frase"),
+  getWords: function(){ return currentWords; }
+});
+document.getElementById("copy-frase").addEventListener("click", function(){
+  if (!currentWords.length){ toast("Escreva uma frase primeiro 🙂"); return; }
+  var text = "“" + currentPhrase.trim() + "”\n" +
+    "Φ = " + currentWords.map(polyText).join(" + ") + "\n" +
+    "Em Σom: " + transcriptionOf(currentWords) + "\n" +
+    "Código universal: " + universalCode(currentPhrase);
+  function done(){ toast("Fórmula copiada! Manda para alguém tentar falar 📋"); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* cartão para baixar / compartilhar a curiosidade */
+document.getElementById("card-frase").addEventListener("click", function(){
+  if (!currentWords.length){ toast("Escreva uma frase primeiro 🙂"); return; }
+  var W = 1080, H = 1350;
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var c = cv.getContext("2d");
+  var grad = c.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#18204a"); grad.addColorStop(1, "#0d1330");
+  c.fillStyle = grad; c.fillRect(0, 0, W, H);
+  c.fillStyle = "rgba(140,160,255,.13)";
+  for (var gx = 54; gx < W; gx += 54) for (var gy = 54; gy < H; gy += 54){
+    c.beginPath(); c.arc(gx, gy, 2.4, 0, Math.PI * 2); c.fill();
+  }
+  function wrap(text, font, maxW){
+    c.font = font;
+    var words = text.split(/\s+/), lines = [], line = "";
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if (c.measureText(test).width > maxW && line){ lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  c.textBaseline = "top";
+  c.fillStyle = "#2ee6b8";
+  c.font = "600 34px 'IBM Plex Mono', monospace";
+  c.fillText("Σom · A LÍNGUA DA SOMA", 80, 76);
+  c.fillStyle = "#a9b4e4";
+  c.font = "500 40px 'Public Sans', sans-serif";
+  var y = 168;
+  wrap("“" + currentPhrase.trim() + "”", c.font, W - 160).forEach(function(l){ c.fillText(l, 80, y); y += 54; });
+  y += 36;
+  c.fillStyle = "#ffb454";
+  c.font = "400 76px 'STIX Two Math', serif";
+  var formulaText = "Φ = " + currentWords.map(polyText).join(" + ");
+  wrap(formulaText, c.font, W - 160).forEach(function(l){
+    c.fillStyle = "#f2f4ff"; c.fillText(l, 80, y); y += 104;
+  });
+  y += 44;
+  c.fillStyle = "#a9b4e4";
+  c.font = "700 30px 'Public Sans', sans-serif";
+  c.fillText("FALA-SE ASSIM:", 80, y); y += 56;
+  c.font = "800 88px 'Bricolage Grotesque', sans-serif";
+  wrap(transcriptionOf(currentWords), c.font, W - 160).forEach(function(l){
+    c.fillStyle = "#2ee6b8"; c.fillText(l, 80, y); y += 112;
+  });
+  c.fillStyle = "#a9b4e4";
+  c.font = "500 34px 'IBM Plex Mono', monospace";
+  c.fillText("código universal " + universalCode(currentPhrase), 80, H - 190);
+  c.fillStyle = "#f2f4ff";
+  c.font = "600 38px 'Public Sans', sans-serif";
+  c.fillText("A mesma frase soa igual no mundo inteiro.", 80, H - 128);
+  cv.toBlob(function(blob){
+    if (!blob){ toast("Não consegui gerar o cartão agora."); return; }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "som-formula.png";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast("Cartão baixado! Espalha a curiosidade 🌍");
+  }, "image/png");
+});
+
+/* ================================================================
+   Aba 2 — Conta que fala (parser próprio, sem eval)
+   ================================================================ */
+var expr = "2+2=4";
+var exprTextEl = document.getElementById("expr-text");
+var exprResultEl = document.getElementById("expr-result");
+var transcContaEl = document.getElementById("transcription-conta");
+var breakdownContaEl = document.getElementById("breakdown-conta");
+var waveConta = document.getElementById("wave-conta");
+var contaWords = [];
+
+function parseExpression(src){
+  var pos = 0;
+  function peek(){ return src[pos]; }
+  function parseExpr(){
+    var v = parseTerm();
+    while (peek() === "+" || peek() === "-"){
+      var op = src[pos++];
+      var rhs = parseTerm();
+      v = op === "+" ? v + rhs : v - rhs;
+    }
+    return v;
+  }
+  function parseTerm(){
+    var v = parseFactor();
+    while (peek() === "*" || peek() === "/"){
+      var op = src[pos++];
+      var rhs = parseFactor();
+      if (op === "/" && rhs === 0) throw new Error("div0");
+      v = op === "*" ? v * rhs : v / rhs;
+    }
+    return v;
+  }
+  function parseFactor(){
+    if (peek() === "-"){ pos++; return -parseFactor(); }
+    if (peek() === "+"){ pos++; return parseFactor(); }
+    if (peek() === "("){
+      pos++;
+      var v = parseExpr();
+      if (peek() !== ")") throw new Error("paren");
+      pos++;
+      return v;
+    }
+    var start = pos, seenDigit = false, seenDot = false;
+    while (pos < src.length && /[0-9.]/.test(src[pos])){
+      if (src[pos] === "."){ if (seenDot) throw new Error("num"); seenDot = true; }
+      else seenDigit = true;
+      pos++;
+    }
+    if (!seenDigit) throw new Error("num");
+    return parseFloat(src.slice(start, pos));
+  }
+  var value = parseExpr();
+  if (pos !== src.length) throw new Error("trailing");
+  if (!isFinite(value)) throw new Error("inf");
+  return value;
+}
+function formatNumber(v){
+  var rounded = Math.round(v * 1e10) / 1e10;
+  var s = String(rounded);
+  if (s.indexOf("e") >= 0) s = rounded.toFixed(6).replace(/0+$/,"").replace(/\.$/,"");
+  return s;
+}
+function updateConta(){
+  exprTextEl.innerHTML = expr
+    ? esc(expr).replace(/([+\-*/=()])/g, function(m){ return '<span class="op">' + displayChar(m) + '</span>'; })
+    : '<span style="color:var(--chalk-dim)">0</span>';
+  document.getElementById("board-conta-text").textContent =
+    "“" + (expr ? expr.split("").map(displayChar).join(" ") : "…") + "”";
+  document.getElementById("code-conta").textContent = universalCode(expr || "0");
+  contaWords = tokenize(expr, true);
+  renderTranscription(transcContaEl, contaWords);
+  renderBreakdown(breakdownContaEl, contaWords);
+  drawWave(waveConta, contaWords, 0);
+}
+var KEY_ROWS = [
+  ["C","(",")","/"],
+  ["7","8","9","*"],
+  ["4","5","6","-"],
+  ["1","2","3","+"],
+  ["0",".","⌫","="]
+];
+var keypadEl = document.getElementById("keypad");
+KEY_ROWS.forEach(function(row){
+  row.forEach(function(key){
+    var b = document.createElement("button");
+    b.className = "key" + (/[+\-*/()]/.test(key) ? " op" : key === "=" ? " equals" : (key === "C" || key === "⌫") ? " fn" : "");
+    b.textContent = displayChar(key);
+    b.setAttribute("aria-label", key === "⌫" ? "Apagar" : key === "C" ? "Limpar" : "Tecla " + displayChar(key));
+    b.addEventListener("click", function(){ pressKey(key); });
+    keypadEl.appendChild(b);
+  });
+});
+function pressKey(key){
+  exprResultEl.textContent = "";
+  exprResultEl.classList.remove("err");
+  if (key === "C"){ expr = ""; }
+  else if (key === "⌫"){ expr = expr.slice(0, -1); }
+  else if (key === "="){
+    var lhs = expr.split("=")[0];
+    if (!lhs){ exprResultEl.textContent = "Monte uma conta primeiro 🙂"; return; }
+    try{
+      var value = parseExpression(lhs);
+      expr = lhs + "=" + formatNumber(value);
+      exprResultEl.textContent = "✓ " + lhs.split("").map(displayChar).join("") + " = " + formatNumber(value).replace(".", ",");
+      updateConta();
+      contaPlayer.play();
+      return;
+    }catch(e){
+      exprResultEl.textContent = e.message === "div0"
+        ? "Dividir por zero? Nem o Σom sabe falar isso 😅"
+        : "Essa conta não fecha — confira os sinais.";
+      exprResultEl.classList.add("err");
+      return;
+    }
+  }
+  else {
+    if (expr.indexOf("=") >= 0 && /[0-9.(]/.test(key)) expr = ""; /* conta nova */
+    if (expr.length < 26) expr += key;
+  }
+  updateConta();
+}
+var contaPlayer = makePlayer({
+  button: document.getElementById("play-conta"),
+  label: "Ouvir a conta",
+  container: transcContaEl, canvas: waveConta,
+  voiceEl: document.getElementById("voice-conta"),
+  speedEl: document.getElementById("speed-conta"),
+  getWords: function(){ return contaWords; }
+});
+
+/* ================================================================
+   Aba 3 — Decodificar Σom → texto
+   ================================================================ */
+var decodeEl = document.getElementById("decode-input");
+var decodedEl = document.getElementById("decoded");
+var decodeMapEl = document.getElementById("decode-map");
+var decodeWords = [];   /* para ouvir: palavras reconstruídas */
+var decodedText = "";
+
+function decodeSom(text){
+  var norm = normalize(text);
+  var rawWords = norm.split(/\s+/).filter(Boolean);
+  var outWords = [], map = [], rebuilt = [];
+  rawWords.forEach(function(raw){
+    var clean = raw.replace(/[^a-z]/g, "");
+    var punct = /[.!?,]$/.test(raw) ? raw[raw.length-1] : "";
+    var chars = [], pairs = [], unknown = [];
+    for (var k = 0; k + 1 < clean.length; k += 2){
+      var syl = clean.slice(k, k + 2);
+      if (SYL_TO_CHAR[syl] !== undefined){
+        chars.push(SYL_TO_CHAR[syl]);
+        pairs.push({syl:syl, ch:SYL_TO_CHAR[syl]});
+      } else {
+        unknown.push(syl);
+        pairs.push({syl:syl, ch:null});
+      }
+    }
+    if (clean.length % 2 === 1){
+      unknown.push(clean[clean.length-1]);
+      pairs.push({syl:clean[clean.length-1], ch:null});
+    }
+    outWords.push({text:chars.map(displayChar).join("") + punct, unknown:unknown});
+    pairs.forEach(function(p){ map.push(p); });
+    if (chars.length) rebuilt.push({chars:chars, endPunct:punct === "," ? "," : punct});
+  });
+  return {outWords:outWords, map:map, rebuilt:rebuilt};
+}
+function updateDecode(){
+  var res = decodeSom(decodeEl.value);
+  decodeWords = res.rebuilt;
+  decodedText = res.outWords.map(function(w){ return w.text; }).join(" ");
+  if (!decodeEl.value.trim()){
+    decodedEl.innerHTML = '<span style="color:var(--chalk-dim);font-size:.55em;font-family:\'Public Sans\',sans-serif">escreva sílabas em Σom…</span>';
+  } else {
+    decodedEl.innerHTML = res.outWords.map(function(w){
+      var html = esc(w.text);
+      if (w.unknown.length) html += ' <span class="unknown" title="sílaba fora da tabela">(' + esc(w.unknown.join(" ")) + '?)</span>';
+      return html;
+    }).join(" ") || '<span class="unknown">nenhuma sílaba reconhecida</span>';
+  }
+  decodeMapEl.innerHTML = res.map.map(function(p){
+    return p.ch
+      ? '<span class="bd"><i>' + p.syl + '</i> → <b>' + esc(displayChar(p.ch)) + '</b></span>'
+      : '<span class="bd"><i style="color:#ff7a5c">' + esc(p.syl) + '</i> → <b>?</b></span>';
+  }).join("");
+}
+decodeEl.addEventListener("input", updateDecode);
+document.querySelectorAll("[data-decode]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    decodeEl.value = chip.getAttribute("data-decode");
+    updateDecode();
+  });
+});
+document.getElementById("decode-from-phrase").addEventListener("click", function(){
+  if (!currentWords.length){ toast("A primeira aba está vazia 🙂"); return; }
+  decodeEl.value = transcriptionOf(currentWords);
+  updateDecode();
+  toast("Frase convertida — veja a decodificação 👇");
+});
+document.getElementById("decode-to-phrase").addEventListener("click", function(){
+  if (!decodedText){ toast("Nada decodificado ainda 🙂"); return; }
+  phraseEl.value = decodedText;
+  updatePhrase();
+  switchTab("panel-frase");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+var decodePlayer = makePlayer({
+  button: document.getElementById("play-decode"),
+  label: "Ouvir esse Σom",
+  container: null, canvas: null,
+  voiceEl: document.getElementById("voice-frase"),
+  speedEl: document.getElementById("speed-frase"),
+  getWords: function(){ return decodeWords; }
+});
+
+/* ================================================================
+   Aba 4 — Alfabeto tocável
+   ================================================================ */
+function alphaCell(ch){
+  var idx = CHAR_TO_IDX[ch];
+  var b = document.createElement("button");
+  b.className = "alpha-cell";
+  b.setAttribute("aria-label", "Ouvir " + displayChar(ch) + ", que em Σom é " + CHAR_TO_SYL[ch]);
+  b.innerHTML = '<span class="ch">' + esc(displayChar(ch)) + '</span>' +
+    '<span class="num">n = ' + (idx + 1) + '</span>' +
+    '<span class="syl">' + CHAR_TO_SYL[ch] + '</span>';
+  b.addEventListener("click", function(){
+    if (!ensureAudio()){ toast("Este navegador não suporta áudio sintetizado."); return; }
+    stopAllNodes();
+    speakSyllable(audioCtx.currentTime + 0.03, CHAR_TO_SYL[ch], 0.42,
+      VOICES.adulto.base * Math.pow(2, ((idx % 5) - 2) / 12),
+      VOICES.adulto.base, VOICES.adulto, 1.05);
+    b.classList.add("speaking");
+    setTimeout(function(){ b.classList.remove("speaking"); }, 480);
+  });
+  return b;
+}
+var lettersEl = document.getElementById("alpha-letters");
+"abcdefghijklmnopqrstuvwxyz".split("").forEach(function(ch){ lettersEl.appendChild(alphaCell(ch)); });
+var symbolsEl = document.getElementById("alpha-symbols");
+"0123456789+-*/=().,?!".split("").forEach(function(ch){ symbolsEl.appendChild(alphaCell(ch)); });
+
+/* ================================================================
+   Aba 0 — Significados (V2)
+   O som nasce do significado, não da grafia. Cada conceito tem
+   um código fixo; a frase vira numeração de Gödel
+   Φ = 2^c1 · 3^c2 · 5^c3 … (bases = primos da posição,
+   expoentes = códigos dos significados) e cada código escolhe
+   uma sílaba por fórmula. "Bom dia", 「おはよう」 e
+   "good morning" caem nos mesmos códigos — mesmo som.
+   ================================================================ */
+var CONCEPT_CATS = ["Pessoas e saudações","Natureza","Ações","Sentimentos e qualidades","Coisas e tempo"];
+/* [emoji, pt, en, ja, es, categoria, apelidos em vários idiomas] — código = posição+1 */
+var CONCEPTS = [
+["🧑","eu","I","私","yo",0,"me,mim,わたし,我"],
+["👋","saudação","greeting","あいさつ","saludo",0,"saudacao,olá,ola,oi,hello,hi,hola,你好"],
+["🌅","manhã","morning","朝","mañana",4,"manha,amanhecer,あさ,manana,早上"],
+["☀️","sol","sun","太陽","sol",1,"たいよう,太阳"],
+["🌕","lua","moon","月","luna",1,"つき,月亮"],
+["👉","você","you","あなた","tú",0,"voce,tu,きみ,君,你"],
+["❤️","amar","love","愛する","amar",3,"amo,ama,愛,あい,爱"],
+["🙏","obrigado","thank you","ありがとう","gracias",0,"obrigada,gratidão,gratidao,thanks,感謝,かんしゃ,谢谢"],
+["🤝","amigo","friend","友達","amigo",0,"amiga,ともだち,朋友"],
+["👩","mãe","mother","母","madre",0,"mae,mom,お母さん,はは,mamá,mama,妈妈"],
+["👨","pai","father","父","padre",0,"dad,お父さん,ちち,papá,papa,爸爸"],
+["🧒","criança","child","子供","niño",0,"crianca,kid,こども,niña,nina,menino,menina,孩子"],
+["🏠","casa","house","家","casa",4,"home,いえ,lar,家"],
+["💧","água","water","水","agua",1,"agua,みず,水"],
+["🍲","comida","food","食べ物","comida",4,"たべもの,alimento,食物"],
+["🌃","noite","night","夜","noche",4,"よる,夜晚"],
+["🌇","tarde","afternoon","午後","tarde",4,"ごご,下午"],
+["🌞","dia","day","日","día",4,"dia,daytime,白天"],
+["🌍","terra","earth","地球","tierra",1,"mundo,world,世界,せかい,planeta,planet,地球"],
+["🌊","mar","sea","海","mar",1,"oceano,ocean,うみ,海"],
+["🌳","árvore","tree","木","árbol",1,"arvore,き,arbol,树"],
+["🌸","flor","flower","花","flor",1,"はな,花"],
+["🐶","cachorro","dog","犬","perro",1,"cão,cao,いぬ,狗"],
+["🐱","gato","cat","猫","gato",1,"ねこ,猫"],
+["🐦","pássaro","bird","鳥","pájaro",1,"passaro,とり,pajaro,鸟"],
+["🐟","peixe","fish","魚","pez",1,"さかな,鱼"],
+["🔥","fogo","fire","火","fuego",1,"火"],
+["🌧️","chuva","rain","雨","lluvia",1,"あめ,雨"],
+["🌬️","vento","wind","風","viento",1,"かぜ,风"],
+["⭐","estrela","star","星","estrella",1,"ほし,星星"],
+["🍽️","comer","eat","食べる","comer",2,"たべる,como,come,吃"],
+["🥤","beber","drink","飲む","beber",2,"のむ,bebo,喝"],
+["😴","dormir","sleep","寝る","dormir",2,"ねる,durmo,眠る,睡觉"],
+["⚽","brincar","play","遊ぶ","jugar",2,"あそぶ,brinca,jogar,玩"],
+["🚶","ir","go","行く","ir",2,"いく,vou,vai,行きます,去"],
+["🔙","vir","come","来る","venir",2,"くる,vem,venho,来"],
+["👀","ver","see","見る","ver",2,"みる,vejo,olhar,look,看"],
+["👂","ouvir","hear","聞く","escuchar",2,"きく,escutar,listen,oír,oir,听"],
+["💬","falar","speak","話す","hablar",2,"はなす,falo,say,dizer,decir,说"],
+["😄","rir","laugh","笑う","reír",2,"わらう,reir,rio,笑"],
+["😢","chorar","cry","泣く","llorar",2,"なく,choro,哭"],
+["😊","feliz","happy","嬉しい","feliz",3,"うれしい,alegre,contento,开心"],
+["😔","triste","sad","悲しい","triste",3,"かなしい,难过"],
+["😨","medo","fear","怖い","miedo",3,"こわい,afraid,temor,害怕"],
+["🦁","coragem","courage","勇気","valor",3,"ゆうき,brave,coraje,勇敢"],
+["👍","bom","good","良い","bueno",3,"boa,bem,よい,buena,bien,ótimo,otimo,好"],
+["👎","ruim","bad","悪い","malo",3,"mau,わるい,mala,坏"],
+["🐘","grande","big","大きい","grande",3,"おおきい,大"],
+["🐜","pequeno","small","小さい","pequeño",3,"pequena,ちいさい,pequeno,pequeña,pequena,小"],
+["⚡","rápido","fast","速い","rápido",3,"rapido,はやい,rapida,快"],
+["🐢","devagar","slow","遅い","despacio",3,"lento,おそい,慢"],
+["🌡️","quente","hot","暑い","caliente",3,"あつい,calor,热"],
+["❄️","frio","cold","寒い","frío",3,"さむい,frio,冷"],
+["✅","sim","yes","はい","sí",0,"si,yeah,是"],
+["🚫","não","no","いいえ","no",0,"nao,不"],
+["🤲","por favor","please","お願いします","por favor",0,"おねがい,お願い,请"],
+["✋","tchau","goodbye","さようなら","adiós",0,"adeus,bye,adios,またね,再见"],
+["🆘","ajuda","help","助けて","ayuda",0,"ajudar,たすけて,socorro,帮助"],
+["🏫","escola","school","学校","escuela",4,"がっこう,学校"],
+["📖","livro","book","本","libro",4,"ほん,书"],
+["🎵","música","music","音楽","música",4,"musica,おんがく,音乐"],
+["💓","coração","heart","心","corazón",3,"coracao,こころ,corazon,心"],
+["⏰","tempo","time","時間","tiempo",4,"じかん,hora,hour,时间"],
+["📅","hoje","today","今日","hoy",4,"きょう,今天"],
+["❓","quem","who","誰","quién",0,"だれ,quien,谁"],
+["📍","onde","where","どこ","dónde",0,"donde,哪里"]
+];
+CONCEPTS = CONCEPTS.map(function(c, i){
+  return {code:i + 1, emoji:c[0], pt:c[1], en:c[2], ja:c[3], es:c[4], cat:c[5],
+    aliases:(c[6] || "").split(",").filter(Boolean),
+    syl:syllableForIndex(i + 1)};
+});
+var CONCEPT_BY_CODE = {};
+CONCEPTS.forEach(function(c){ CONCEPT_BY_CODE[c.code] = c; });
+var PRIMES = [2,3,5,7,11,13,17,19,23,29];
+
+/* Frases inteiras de vários idiomas → mesmos códigos de significado */
+var CONCEPT_PHRASES = {
+  "bom dia":[2,3], "boa tarde":[2,17], "boa noite":[2,16],
+  "good morning":[2,3], "good afternoon":[2,17], "good evening":[2,16], "good night":[2,16],
+  "おはよう":[2,3], "おはようございます":[2,3], "こんにちは":[2,17], "こんばんは":[2,16],
+  "buenos dias":[2,3], "buenas tardes":[2,17], "buenas noches":[2,16],
+  "早上好":[2,3], "下午好":[2,17], "晚上好":[2,16], "晚安":[2,16],
+  "eu te amo":[1,6,7], "eu amo voce":[1,6,7], "i love you":[1,6,7],
+  "te quiero":[1,6,7], "te amo":[1,6,7],
+  "愛してる":[1,6,7], "愛しています":[1,6,7], "我爱你":[1,6,7],
+  "muito obrigado":[8], "muito obrigada":[8], "thank you very much":[8],
+  "どうもありがとう":[8], "muchas gracias":[8],
+  "tudo bem":[2,46], "como voce esta":[2,46], "how are you":[2,46],
+  "元気ですか":[2,46], "お元気ですか":[2,46], "你好吗":[2,46]
+};
+function normConceptText(text){
+  return (text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[.,!?¿¡;:()"]/g, " ").replace(/\s+/g, " ").trim();
+}
+var CONCEPT_DICT = {};
+CONCEPTS.forEach(function(c){
+  [c.pt, c.en, c.ja, c.es].concat(c.aliases).forEach(function(label){
+    var key = normConceptText(label);
+    if (key && CONCEPT_DICT[key] === undefined) CONCEPT_DICT[key] = [c.code];
+  });
+});
+Object.keys(CONCEPT_PHRASES).forEach(function(k){
+  CONCEPT_DICT[normConceptText(k)] = CONCEPT_PHRASES[k];
+});
+var CONCEPT_KEYS = Object.keys(CONCEPT_DICT).sort(function(a, b){ return b.length - a.length; });
+var CJK_RE = /[\u3040-\u30ff\u3400-\u9fff]/;
+function parseConcepts(text){
+  var s = normConceptText(text);
+  var codes = [], unknown = [], i = 0;
+  while (i < s.length){
+    if (s[i] === " "){ i++; continue; }
+    var matched = null;
+    for (var k = 0; k < CONCEPT_KEYS.length; k++){
+      var key = CONCEPT_KEYS[k];
+      if (s.substr(i, key.length) !== key) continue;
+      var after = s[i + key.length];
+      /* palavra latina precisa terminar em fronteira; CJK casa direto */
+      if (!CJK_RE.test(key) && after && after !== " ") continue;
+      matched = key; break;
+    }
+    if (matched){
+      CONCEPT_DICT[matched].forEach(function(code){ codes.push(code); });
+      i += matched.length;
+    } else if (CJK_RE.test(s[i])){
+      unknown.push(s[i]); i++;
+    } else {
+      var j = i;
+      while (j < s.length && s[j] !== " " && !CJK_RE.test(s[j])) j++;
+      unknown.push(s.slice(i, j)); i = j;
+    }
+    if (codes.length >= 10) break;
+  }
+  return {codes:codes.slice(0, 10), unknown:unknown};
+}
+
+var conceptInputEl = document.getElementById("concept-input");
+var conceptSeqEl = document.getElementById("concept-seq");
+var conceptUnknownEl = document.getElementById("concept-unknown");
+var conceptGridEl = document.getElementById("concept-grid");
+var conceptCatsEl = document.getElementById("concept-cats");
+var transcConceitosEl = document.getElementById("transcription-conceitos");
+var waveConceitos = document.getElementById("wave-conceitos");
+var conceptCodes = [2, 3];
+var conceptLang = "pt", conceptCat = -1;
+var conceptSoundTimers = [], conceptSoundToken = 0;
+
+function conceptWords(){
+  return conceptCodes.map(function(code){
+    var c = CONCEPT_BY_CODE[code];
+    return {units:[{syl:c.syl, idx:code}], endPunct:"", concept:c};
+  });
+}
+function conceptTranscription(){
+  return conceptCodes.map(function(code){ return CONCEPT_BY_CODE[code].syl; }).join("-");
+}
+/* Toque no desenho: fala só aquele significado, na hora.
+   A frase montada só soa inteira no botão "Ouvir a frase". */
+function clearConceptSoundVisuals(){
+  conceptSoundToken++;
+  conceptSoundTimers.forEach(clearTimeout);
+  conceptSoundTimers = [];
+  conceptGridEl.querySelectorAll(".concept.speaking").forEach(function(e){ e.classList.remove("speaking"); });
+  transcConceitosEl.querySelectorAll(".syl.on").forEach(function(e){ e.classList.remove("on"); });
+}
+function stopConceptSound(){
+  clearConceptSoundVisuals();
+  stopAllNodes();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+function playConceptSound(c, phraseIndex){
+  if (typeof conceitosPlayer !== "undefined" && conceitosPlayer && conceitosPlayer.isPlaying()) conceitosPlayer.stop();
+  clearConceptSoundVisuals();
+  var myToken = ++conceptSoundToken;
+  function done(){ if (myToken === conceptSoundToken) clearConceptSoundVisuals(); }
+  var card = conceptGridEl.querySelector('[data-code="' + c.code + '"]');
+  if (card) card.classList.add("speaking");
+  var sylEl = null;
+  if (phraseIndex >= 0){
+    var wordEls = transcConceitosEl.querySelectorAll(".word");
+    if (wordEls[phraseIndex]) sylEl = wordEls[phraseIndex].querySelector(".syl");
+  }
+  var voiceName = document.getElementById("voice-conceitos").value;
+  var speedPct = Number(document.getElementById("speed-conceitos").value);
+  if (voiceName === "natural" && "speechSynthesis" in window){
+    if (!naturalVoice) naturalVoice = pickNaturalVoice();
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(c.syl);
+    if (naturalVoice){ utter.voice = naturalVoice; utter.lang = naturalVoice.lang; }
+    else utter.lang = "pt-BR";
+    utter.rate = Math.min(1.5, Math.max(0.55, 0.94 * speedPct / 100));
+    utter.pitch = 1.04;
+    if (sylEl) sylEl.classList.add("on");
+    utter.onend = done;
+    utter.onerror = function(ev){
+      if (ev && (ev.error === "canceled" || ev.error === "interrupted")) return;
+      done();
+    };
+    conceptSoundTimers.push(setTimeout(done, 1600));
+    window.speechSynthesis.speak(utter);
+    return;
+  }
+  if (voiceName === "natural") voiceName = "adulto";
+  var res = scheduleSpeech(
+    [{units:[{syl:c.syl, idx:c.code}], endPunct:""}],
+    voiceName, speedPct, sylEl ? [[sylEl]] : null);
+  if (!res){ toast("Este navegador não suporta áudio sintetizado."); done(); return; }
+  if (sylEl) conceptSoundTimers.push(setTimeout(function(){
+    if (myToken === conceptSoundToken) sylEl.classList.add("on");
+  }, 80));
+  conceptSoundTimers.push(setTimeout(done, res.total * 1000));
+}
+function renderConceptGrid(){
+  conceptGridEl.innerHTML = "";
+  CONCEPTS.forEach(function(c){
+    if (conceptCat >= 0 && c.cat !== conceptCat) return;
+    var b = document.createElement("button");
+    b.className = "concept" + (conceptCodes.indexOf(c.code) >= 0 ? " in-phrase" : "");
+    b.setAttribute("data-code", c.code);
+    b.setAttribute("aria-label", "Ouvir " + c.pt + " agora e adicionar à frase, código " + c.code + ", sílaba " + c.syl);
+    b.innerHTML = '<span class="emo" aria-hidden="true">' + c.emoji + '</span>' +
+      '<span class="cname">' + esc(c[conceptLang]) + '</span>' +
+      '<span class="cmeta">' + c.code + ' → <i>' + c.syl + '</i></span>';
+    b.addEventListener("click", function(){
+      if (conceptCodes.length >= 10){
+        toast("Frase cheia — 10 significados já é uma frase e tanto 🙂");
+        playConceptSound(c, -1);
+        return;
+      }
+      conceptCodes.push(c.code);
+      syncConceptInput();
+      updateConcepts();
+      /* o toque fala só este significado; a frase inteira é no botão */
+      playConceptSound(c, conceptCodes.length - 1);
+    });
+    conceptGridEl.appendChild(b);
+  });
+}
+function renderConceptCats(){
+  conceptCatsEl.innerHTML = "";
+  [-1].concat(CONCEPT_CATS.map(function(_, i){ return i; })).forEach(function(cat){
+    var b = document.createElement("button");
+    b.className = "cat-btn";
+    b.textContent = cat < 0 ? "Todos" : CONCEPT_CATS[cat];
+    b.setAttribute("aria-pressed", conceptCat === cat ? "true" : "false");
+    b.addEventListener("click", function(){ conceptCat = cat; renderConceptCats(); renderConceptGrid(); });
+    conceptCatsEl.appendChild(b);
+  });
+}
+function syncConceptInput(){
+  conceptInputEl.value = conceptCodes.map(function(code){
+    return CONCEPT_BY_CODE[code][conceptLang];
+  }).join(" ");
+}
+function updateConcepts(){
+  var concepts = conceptCodes.map(function(code){ return CONCEPT_BY_CODE[code]; });
+  /* sequência tocável */
+  if (!concepts.length){
+    conceptSeqEl.innerHTML = '<span class="seq-empty">Toque nos desenhos para montar uma frase de significados…</span>';
+  } else {
+    conceptSeqEl.innerHTML = concepts.map(function(c, i){
+      return (i ? '<span class="seq-plus">+</span>' : "") +
+        '<button class="seq-chip" data-remove="' + i + '" aria-label="Tirar ' + esc(c.pt) + ' da frase">' +
+        c.emoji + " " + esc(c.pt) + ' <span class="seq-syl">' + c.code + " → " + c.syl + '</span>' +
+        '<span class="seq-x" aria-hidden="true">×</span></button>';
+    }).join("");
+    conceptSeqEl.querySelectorAll("[data-remove]").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        conceptCodes.splice(Number(chip.getAttribute("data-remove")), 1);
+        syncConceptInput();
+        updateConcepts();
+      });
+    });
+  }
+  document.getElementById("board-concept-text").textContent = concepts.length
+    ? "“" + concepts.map(function(c){ return c.pt; }).join(" + ") + "”" : "seus significados";
+  document.getElementById("code-conceitos").textContent =
+    universalCode("conceitos:" + conceptCodes.join(","));
+  var formulaEl2 = document.getElementById("formula-conceitos");
+  var noteEl2 = document.getElementById("formula-conceitos-note");
+  if (!concepts.length){
+    formulaEl2.innerHTML = '<span class="formula-empty">Φ = ? &nbsp;— cada desenho que você tocar entra como expoente de um primo.</span>';
+    noteEl2.textContent = "";
+    transcConceitosEl.innerHTML = '<span style="color:var(--chalk-dim);font-size:.55em;font-family:\'Public Sans\',sans-serif">…o som do significado aparece aqui</span>';
+    document.getElementById("breakdown-conceitos").innerHTML = "";
+  } else {
+    var terms = concepts.map(function(c, i){
+      return '<span class="coef">' + PRIMES[i] + '</span><sup>' + c.code + '</sup>';
+    }).join('<span class="plus">·</span>');
+    var value = 1n;
+    concepts.forEach(function(c, i){ value *= BigInt(PRIMES[i]) ** BigInt(c.code); });
+    var valueStr = value.toString();
+    var valueHtml = valueStr.length <= 42
+      ? ' <span class="plus">=</span> <span class="coef">' + valueStr + '</span>'
+      : ' <span class="plus">=</span> <span class="coef">' + valueStr.slice(0, 18) + '…' + valueStr.slice(-8) + '</span>' +
+        ' <span style="font-size:.45em;color:var(--chalk-dim)">(' + valueStr.length + ' dígitos)</span>';
+    formulaEl2.innerHTML = '<span class="phi">Φ</span> = ' + terms + valueHtml;
+    noteEl2.innerHTML = "numeração de Gödel: as bases são os primos da posição (2, 3, 5, 7…) " +
+      "e os expoentes são os códigos dos significados. Fatorando Φ, os expoentes " +
+      "<code>" + conceptCodes.join(", ") + "</code> devolvem exatamente " +
+      concepts.map(function(c){ return c.pt; }).join(" + ") + " — em qualquer país.";
+    transcConceitosEl.innerHTML = concepts.map(function(c){
+      return '<span class="word"><span class="syl">' + c.syl + '</span></span>';
+    }).join('<span class="dash">-</span>');
+    document.getElementById("breakdown-conceitos").innerHTML = concepts.map(function(c){
+      return '<span class="bd">' + c.emoji + ' <b>' + esc(c.pt) + '</b> = ' + c.code +
+        ' → <i>' + c.syl + '</i></span>';
+    }).join("");
+  }
+  document.getElementById("same-result").textContent =
+    conceptCodes.length ? conceptTranscription() : "mu-re";
+  drawWave(waveConceitos, conceptWords(), 0);
+  renderConceptGrid();
+}
+conceptInputEl.addEventListener("input", function(){
+  var res = parseConcepts(conceptInputEl.value);
+  conceptCodes = res.codes;
+  if (res.unknown.length && conceptInputEl.value.trim()){
+    conceptUnknownEl.textContent = "Ainda não conheço o significado de “" +
+      res.unknown.join("”, “") + "” — o dicionário tem " + CONCEPTS.length +
+      " conceitos por enquanto. Toque nos desenhos para montar a frase.";
+    conceptUnknownEl.classList.add("show");
+  } else {
+    conceptUnknownEl.classList.remove("show");
+  }
+  updateConcepts();
+});
+document.querySelectorAll("[data-concept-phrase]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    conceptInputEl.value = chip.getAttribute("data-concept-phrase");
+    conceptInputEl.dispatchEvent(new Event("input"));
+    conceitosPlayer.play();
+  });
+});
+document.querySelectorAll(".lang-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    conceptLang = btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang-btn").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    renderConceptGrid();
+  });
+});
+function clearConcepts(){
+  if (typeof conceitosPlayer !== "undefined" && conceitosPlayer && conceitosPlayer.isPlaying()) conceitosPlayer.stop();
+  stopConceptSound();
+  conceptCodes = [];
+  conceptInputEl.value = "";
+  conceptUnknownEl.classList.remove("show");
+  updateConcepts();
+}
+document.getElementById("concept-clear").addEventListener("click", clearConcepts);
+document.getElementById("concept-clear-touch").addEventListener("click", clearConcepts);
+var conceitosPlayer = makePlayer({
+  button: document.getElementById("play-conceitos"),
+  extraButtons: [document.getElementById("play-conceitos-touch")],
+  label: "Ouvir a frase",
+  onPlayStart: clearConceptSoundVisuals,
+  container: transcConceitosEl, canvas: waveConceitos,
+  voiceEl: document.getElementById("voice-conceitos"),
+  speedEl: document.getElementById("speed-conceitos"),
+  getWords: conceptWords
+});
+document.getElementById("copy-conceitos").addEventListener("click", function(){
+  if (!conceptCodes.length){ toast("Monte uma frase de significados primeiro 🙂"); return; }
+  var concepts = conceptCodes.map(function(code){ return CONCEPT_BY_CODE[code]; });
+  var text = concepts.map(function(c){ return c.emoji + " " + c.pt; }).join(" + ") + "\n" +
+    "Φ = " + concepts.map(function(c, i){ return PRIMES[i] + supText(c.code); }).join(" · ") + "\n" +
+    "Em Σom: " + conceptTranscription() + "\n" +
+    "Código universal: " + universalCode("conceitos:" + conceptCodes.join(","));
+  function done(){ toast("Fórmula do significado copiada! 📋"); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+renderConceptCats();
+
+
+/* ================================================================
+   Abas
+   ================================================================ */
+var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+function switchTab(panelId){
+  tabs.forEach(function(tab){
+    var active = tab.getAttribute("data-panel") === panelId;
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+    document.getElementById(tab.getAttribute("data-panel")).classList.toggle("active", active);
+  });
+  /* redesenha as ondas (canvas escondido tem largura 0) */
+  drawWave(waveConceitos, conceptWords(), 0);
+  drawWave(waveFrase, currentWords, 0);
+  drawWave(waveConta, contaWords, 0);
+}
+tabs.forEach(function(tab){
+  tab.addEventListener("click", function(){
+    [conceitosPlayer, frasePlayer, contaPlayer, decodePlayer].forEach(function(p){ if (p.isPlaying()) p.stop(); });
+    stopConceptSound();
+    switchTab(tab.getAttribute("data-panel"));
+  });
+});
+window.addEventListener("resize", function(){
+  drawWave(waveConceitos, conceptWords(), 0);
+  drawWave(waveFrase, currentWords, 0);
+  drawWave(waveConta, contaWords, 0);
+});
+
+/* estado inicial */
+updateConcepts();
+updatePhrase();
+updateConta();
+updateDecode();
+})();
+</script>
+</body>
+</html>
