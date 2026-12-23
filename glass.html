@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=600,height=600,initial-scale=1">
+<title>Σom Glass</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{width:600px;height:600px;background:#05070d;color:#e2e8f0;overflow:hidden;padding:28px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:700}.logo span{color:#38bdf8}
+.tag{font-size:14px;color:#94a3b8;letter-spacing:2px}
+#formula{text-align:center;margin-top:34px;min-height:150px}
+#words{font-size:17px;color:#94a3b8;letter-spacing:2px;text-transform:uppercase}
+#phi{font-size:52px;font-weight:700;margin-top:8px}
+#value{font-size:24px;color:#38bdf8;margin-top:4px}
+#syls{font-size:36px;letter-spacing:3px;margin-top:16px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;overflow-y:auto}
+.card{background:#0f172a;border:2px solid #1e293b;border-radius:18px;padding:14px 4px;text-align:center;cursor:pointer;color:#e2e8f0}
+.card:focus,.card.sel{border-color:#38bdf8;outline:none}
+.card .e{font-size:34px}.card .n{font-size:14px;color:#cbd5e1;margin-top:3px}.card .s{font-size:14px;color:#38bdf8}
+footer{display:flex;gap:12px;margin-top:auto;padding-top:18px}
+#play{flex:1;background:#38bdf8;color:#082f49;font-weight:700;border:0;border-radius:999px;padding:18px 0;font-size:21px;cursor:pointer}
+#clear{background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:18px 26px;font-size:21px;cursor:pointer}
+</style></head><body>
+<header><div class="logo">Σ<span>om</span></div><div class="tag">GLASS</div></header>
+<div id="formula"><div id="words">toque nos significados</div><div id="phi">Φ</div><div id="value"></div><div id="syls"></div></div>
+<div id="grid"></div>
+<footer><button id="play">▶ Ouvir a frase</button><button id="clear">Limpar</button></footer>
+<script>
+var CONSONANTS=["k","t","m","r","l","s","n","p","v","z","b","d","g","f"];
+var VOWELS=["a","e","i","o","u"];
+function syllableForIndex(idx){return CONSONANTS[idx%14]+VOWELS[(idx*2+Math.floor(idx/14))%5];}
+var CONCEPTS = [
+["🧑","eu","I","私","yo",0,"me,mim,わたし,我"],
+["👋","saudação","greeting","あいさつ","saludo",0,"saudacao,olá,ola,oi,hello,hi,hola,你好"],
+["🌅","manhã","morning","朝","mañana",4,"manha,amanhecer,あさ,manana,早上"],
+["☀️","sol","sun","太陽","sol",1,"たいよう,太阳"],
+["🌕","lua","moon","月","luna",1,"つき,月亮"],
+["👉","você","you","あなた","tú",0,"voce,tu,きみ,君,你"],
+["❤️","amar","love","愛する","amar",3,"amo,ama,愛,あい,爱"],
+["🙏","obrigado","thank you","ありがとう","gracias",0,"obrigada,gratidão,gratidao,thanks,感謝,かんしゃ,谢谢"],
+["🤝","amigo","friend","友達","amigo",0,"amiga,ともだち,朋友"],
+["👩","mãe","mother","母","madre",0,"mae,mom,お母さん,はは,mamá,mama,妈妈"],
+["👨","pai","father","父","padre",0,"dad,お父さん,ちち,papá,papa,爸爸"],
+["🧒","criança","child","子供","niño",0,"crianca,kid,こども,niña,nina,menino,menina,孩子"],
+["🏠","casa","house","家","casa",4,"home,いえ,lar,家"],
+["💧","água","water","水","agua",1,"agua,みず,水"],
+["🍲","comida","food","食べ物","comida",4,"たべもの,alimento,食物"],
+["🌃","noite","night","夜","noche",4,"よる,夜晚"],
+["🌇","tarde","afternoon","午後","tarde",4,"ごご,下午"],
+["🌞","dia","day","日","día",4,"dia,daytime,白天"],
+["🌍","terra","earth","地球","tierra",1,"mundo,world,世界,せかい,planeta,planet,地球"],
+["🌊","mar","sea","海","mar",1,"oceano,ocean,うみ,海"],
+["🌳","árvore","tree","木","árbol",1,"arvore,き,arbol,树"],
+["🌸","flor","flower","花","flor",1,"はな,花"],
+["🐶","cachorro","dog","犬","perro",1,"cão,cao,いぬ,狗"],
+["🐱","gato","cat","猫","gato",1,"ねこ,猫"],
+["🐦","pássaro","bird","鳥","pájaro",1,"passaro,とり,pajaro,鸟"],
+["🐟","peixe","fish","魚","pez",1,"さかな,鱼"],
+["🔥","fogo","fire","火","fuego",1,"火"],
+["🌧️","chuva","rain","雨","lluvia",1,"あめ,雨"],
+["🌬️","vento","wind","風","viento",1,"かぜ,风"],
+["⭐","estrela","star","星","estrella",1,"ほし,星星"],
+["🍽️","comer","eat","食べる","comer",2,"たべる,como,come,吃"],
+["🥤","beber","drink","飲む","beber",2,"のむ,bebo,喝"],
+["😴","dormir","sleep","寝る","dormir",2,"ねる,durmo,眠る,睡觉"],
+["⚽","brincar","play","遊ぶ","jugar",2,"あそぶ,brinca,jogar,玩"],
+["🚶","ir","go","行く","ir",2,"いく,vou,vai,行きます,去"],
+["🔙","vir","come","来る","venir",2,"くる,vem,venho,来"],
+["👀","ver","see","見る","ver",2,"みる,vejo,olhar,look,看"],
+["👂","ouvir","hear","聞く","escuchar",2,"きく,escutar,listen,oír,oir,听"],
+["💬","falar","speak","話す","hablar",2,"はなす,falo,say,dizer,decir,说"],
+["😄","rir","laugh","笑う","reír",2,"わらう,reir,rio,笑"],
+["😢","chorar","cry","泣く","llorar",2,"なく,choro,哭"],
+["😊","feliz","happy","嬉しい","feliz",3,"うれしい,alegre,contento,开心"],
+["😔","triste","sad","悲しい","triste",3,"かなしい,难过"],
+["😨","medo","fear","怖い","miedo",3,"こわい,afraid,temor,害怕"],
+["🦁","coragem","courage","勇気","valor",3,"ゆうき,brave,coraje,勇敢"],
+["👍","bom","good","良い","bueno",3,"boa,bem,よい,buena,bien,ótimo,otimo,好"],
+["👎","ruim","bad","悪い","malo",3,"mau,わるい,mala,坏"],
+["🐘","grande","big","大きい","grande",3,"おおきい,大"],
+["🐜","pequeno","small","小さい","pequeño",3,"pequena,ちいさい,pequeno,pequeña,pequena,小"],
+["⚡","rápido","fast","速い","rápido",3,"rapido,はやい,rapida,快"],
+["🐢","devagar","slow","遅い","despacio",3,"lento,おそい,慢"],
+["🌡️","quente","hot","暑い","caliente",3,"あつい,calor,热"],
+["❄️","frio","cold","寒い","frío",3,"さむい,frio,冷"],
+["✅","sim","yes","はい","sí",0,"si,yeah,是"],
+["🚫","não","no","いいえ","no",0,"nao,不"],
+["🤲","por favor","please","お願いします","por favor",0,"おねがい,お願い,请"],
+["✋","tchau","goodbye","さようなら","adiós",0,"adeus,bye,adios,またね,再见"],
+["🆘","ajuda","help","助けて","ayuda",0,"ajudar,たすけて,socorro,帮助"],
+["🏫","escola","school","学校","escuela",4,"がっこう,学校"],
+["📖","livro","book","本","libro",4,"ほん,书"],
+["🎵","música","music","音楽","música",4,"musica,おんがく,音乐"],
+["💓","coração","heart","心","corazón",3,"coracao,こころ,corazon,心"],
+["⏰","tempo","time","時間","tiempo",4,"じかん,hora,hour,时间"],
+["📅","hoje","today","今日","hoy",4,"きょう,今天"],
+["❓","quem","who","誰","quién",0,"だれ,quien,谁"],
+["📍","onde","where","どこ","dónde",0,"donde,哪里"]
+];
+CONCEPTS=CONCEPTS.map(function(c,i){return{code:i+1,emoji:c[0],pt:c[1],syl:syllableForIndex(i+1)};});
+var PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37];
+var phrase=[];
+var grid=document.getElementById('grid');
+CONCEPTS.forEach(function(c){
+  var b=document.createElement('button');b.className='card';b.dataset.code=c.code;
+  b.innerHTML='<div class="e">'+c.emoji+'</div><div class="n">'+c.pt+'</div><div class="s">'+c.syl+' · '+c.code+'</div>';
+  b.onclick=function(){phrase.push(c);speak(c.syl);render();};
+  grid.appendChild(b);
+});
+function speak(text){try{var u=new SpeechSynthesisUtterance(text.replace(/-/g,' '));u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function sup(n){return String(n).split('').map(function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d];}).join('');}
+function render(){
+  document.querySelectorAll('.card').forEach(function(el){el.classList.toggle('sel',phrase.some(function(c){return c.code==el.dataset.code;}));});
+  if(!phrase.length){document.getElementById('words').textContent='toque nos significados';document.getElementById('phi').textContent='Φ';document.getElementById('value').textContent='';document.getElementById('syls').textContent='';return;}
+  document.getElementById('words').textContent=phrase.map(function(c){return c.pt;}).join(' + ');
+  document.getElementById('phi').textContent='Φ = '+phrase.map(function(c,i){return PRIMES[i]+sup(c.code);}).join(' · ');
+  var v=1n;phrase.forEach(function(c,i){v*=BigInt(PRIMES[i])**BigInt(c.code);});
+  document.getElementById('value').textContent='= '+v.toString();
+  document.getElementById('syls').textContent=phrase.map(function(c){return c.syl;}).join('-');
+}
+document.getElementById('play').onclick=function(){if(phrase.length)speak(phrase.map(function(c){return c.syl;}).join('-'));};
+document.getElementById('clear').onclick=function(){phrase=[];try{speechSynthesis.cancel();}catch(e){}render();};
+render();
+</script></body></html>
